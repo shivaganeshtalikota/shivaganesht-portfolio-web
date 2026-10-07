@@ -74,7 +74,7 @@ export function Easter() {
 %cYou opened the console. I like you already.
 
   · the background is a hand-written WebGL particle field. no three.js.
-  · press  ⌘K / Ctrl+K  for the command palette, or  ?  for shortcuts
+  · on the page (not in here): ⌘K / Ctrl+K opens the command palette, ? lists the shortcuts
   · there are ${SECRETS.length} secrets on this site. most of them are about me.
   · hiring, or want to build something?  ${SITE.email}
 `,
@@ -334,6 +334,9 @@ export function Easter() {
                 <span className="label shrink-0">⌘K</span>
                 <input
                   ref={inputRef}
+                  id="palette-search"
+                  name="palette-search"
+                  autoComplete="off"
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   placeholder="Search pages and actions…"
@@ -383,20 +386,32 @@ export function Easter() {
           >
             <div className="absolute inset-0 bg-[#050505]/96" />
             <motion.pre
-              className="relative max-h-[80vh] w-full max-w-[620px] overflow-auto rounded-[var(--radius-md)] border border-[#1f1f1f] bg-[#0a0a0a] p-6 font-mono text-[12.5px] leading-[1.7] text-[#d8d5cd] shadow-2xl"
+              className="relative max-h-[80vh] w-full max-w-[620px] overflow-y-auto overflow-x-hidden whitespace-pre-wrap break-words rounded-[var(--radius-md)] border border-[#1f1f1f] bg-[#0a0a0a] p-5 font-mono text-[12px] leading-[1.7] text-[#d8d5cd] shadow-2xl sm:p-6 sm:text-[12.5px]"
               initial={{ y: 16, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ duration: 0.4, ease: EASE }}
               onClick={(e) => e.stopPropagation()}
             >
-              {typed.map((l, i) => (
-                <div key={i} style={{ color: l.startsWith("$") ? "#ff5c26" : undefined }}>
-                  {l || " "}
-                </div>
-              ))}
+              {typed.map((l, i) => {
+                // "name/   what it is" rows keep their columns when the text wraps
+                const row = /^(\S+\/)\s{2,}(.*)$/.exec(l);
+                if (row)
+                  return (
+                    <div key={i} className="grid grid-cols-[10ch_1fr] sm:grid-cols-[14ch_1fr]">
+                      <span>{row[1]}</span>
+                      <span>{row[2]}</span>
+                    </div>
+                  );
+                return (
+                  <div key={i} style={{ color: l.startsWith("$") ? "#ff5c26" : undefined }}>
+                    {l || " "}
+                  </div>
+                );
+              })}
               <span className="inline-block h-[14px] w-[7px] translate-y-[2px] animate-pulse bg-[#ff5c26]" />
               <div className="mt-5 border-t border-[#1f1f1f] pt-3 text-[11px] text-[#6b675f]">
-                press esc or click anywhere to close
+                <span className="[@media(pointer:coarse)]:hidden">press esc or click anywhere to close</span>
+                <span className="hidden [@media(pointer:coarse)]:inline">tap anywhere to close</span>
               </div>
             </motion.pre>
           </motion.div>

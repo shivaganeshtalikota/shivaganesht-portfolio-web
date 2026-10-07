@@ -595,6 +595,8 @@ export function Terminal() {
               </span>
               <input
                 ref={inputRef}
+                id="terminal-input"
+                name="terminal-input"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={onKeyDown}

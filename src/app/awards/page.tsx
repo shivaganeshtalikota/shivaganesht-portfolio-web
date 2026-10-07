@@ -43,6 +43,7 @@ export default function AwardsPage() {
                     src={hero.image}
                     alt={hero.title}
                     fill
+                    priority
                     sizes="(max-width: 768px) 100vw, 420px"
                     className="object-cover object-[50%_25%]"
                   />
