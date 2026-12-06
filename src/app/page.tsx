@@ -63,7 +63,7 @@ export default function HomePage() {
           <SectionHead
             index="02 — Selected work"
             title={<>Four things you can <em className="italic">open right now.</em></>}
-            action={{ href: "/projects", label: "All work" }}
+            action={{ href: "/projects", label: "All live work" }}
           />
           <Stagger className="grid items-stretch gap-5 lg:grid-cols-2">
             {featured.map((p, i) => (

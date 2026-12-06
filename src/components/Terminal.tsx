@@ -168,7 +168,7 @@ export function Terminal() {
             { t: "dim", v: `    ${p.tagline}` },
           ]),
           { t: "out", v: "" },
-          { t: "dim", v: `  + ${PROJECTS.filter((p) => !p.featured).length} earlier builds. \`open projects\` for all.` },
+          { t: "dim", v: `  + ${PROJECTS.filter((p) => !p.featured).length} more: client sites, lab builds, earlier work. \`open projects\` for all.` },
           { t: "out", v: "" },
         ]);
         break;

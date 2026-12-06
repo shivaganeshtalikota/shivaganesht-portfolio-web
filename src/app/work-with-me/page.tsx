@@ -8,10 +8,13 @@ import { SERVICES, SITE } from "@/data/site";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/work-with-me" },
-  title: "Work with me: talks, workshops, brand collaborations",
+  title: "Hire me: websites, AI builds, talks and workshops",
   description:
-    "Book Shiva Ganesh Talikota to speak on agentic AI and generative AI, run a hands-on workshop, collaborate on a tech brand campaign, or hire him as an engineer. Hyderabad, India.",
+    "Hire Shiva Ganesh Talikota to build your business website or an AI feature, live on your own domain. Or book him to speak on agentic AI and generative AI, run a hands-on workshop, collaborate on a tech brand campaign, or hire him as an engineer. Hyderabad, India.",
   keywords: [
+    "freelance web developer Hyderabad",
+    "website developer for small business",
+    "AI developer for hire",
     "AI speaker Hyderabad",
     "agentic AI speaker India",
     "tech speaker for college events",
@@ -82,8 +85,8 @@ export default function WorkWithMePage() {
       <PageHeader
         index="01"
         eyebrow="Work with me"
-        title={<>Talks, workshops, and the <em className="italic">occasional brand.</em></>}
-        lede="If you're putting on an event, launching something for students or engineers, or hiring, this is the page. Pick whatever fits and it comes straight to me."
+        title={<>Websites, AI builds, and <em className="italic">the occasional stage.</em></>}
+        lede="If your business needs a website that brings in enquiries, your product needs AI done properly, or you're putting on an event, this is the page. Pick whatever fits and it comes straight to me."
       />
 
       <section className="shell">

@@ -21,10 +21,10 @@ export const SITE = {
      inbox it was registered with. Empty = the form falls back to mailto. */
   web3formsKey: "",
   available: true,
-  availableLabel: "Open to engineering roles",
+  availableLabel: "Taking freelance projects",
   title: "Shiva Ganesh Talikota — Founder & Product Engineer",
   description:
-    "I'm Shiva. I run matriXO, build AI systems like automapp and pAIr, and speak at places like Microsoft and ISB. Based in Hyderabad.",
+    "I'm Shiva, a product engineer in Hyderabad. I build business websites and AI products that go live on real domains: Phone Revive, VIPL Constructions, Afterself, matriXO. Taking freelance projects.",
   keywords: [
     "Shiva Ganesh Talikota",
     "matriXO",
@@ -36,6 +36,11 @@ export const SITE = {
     "Hyderabad",
     "generative AI",
     "multi-agent systems",
+    "freelance web developer Hyderabad",
+    "website developer Hyderabad",
+    "hire Next.js developer",
+    "AI developer for hire",
+    "small business website India",
   ],
 } as const;
 
@@ -86,16 +91,41 @@ export type Project = {
   tech: string[];
   highlights: string[];
   links: { label: string; href: string }[];
+  /* product: things I own. client: paid work, live on the client's domain.
+     lab: experiments that run in a browser. earlier: nothing to open. */
+  group: "product" | "client" | "lab" | "earlier";
   archived?: boolean;
 };
 
 export const PROJECTS: Project[] = [
+  {
+    slug: "afterself",
+    name: "Afterself",
+    tagline: "An AI twin that talks like you, for the people you love.",
+    year: "2026",
+    role: "Founder · Solo build",
+    group: "product",
+    featured: true,
+    body: [
+      "You build a twin of yourself by talking to it. A life interviewer walks you through twelve chapters, you can import a WhatsApp chat so it learns how you actually text, and your family can chat with it now and long after you're gone.",
+      "The hard part was trust, not the model. Every twin says it is an AI, never asks for money or OTPs, and says \"I don't know\" instead of inventing a memory. Memories and chats are encrypted at rest with a separate key per twin.",
+    ],
+    tech: ["Next.js", "TypeScript", "Postgres (Neon)", "Firebase Auth", "Claude", "Razorpay", "Stripe", "Vercel"],
+    highlights: [
+      "Speaks Telugu, Hindi, Tamil, Kannada, Malayalam and English, mixed the way people text",
+      "AES-256-GCM encryption at rest, one key per twin",
+      "UPI and card billing with idempotent webhook handling",
+      "Full data export and one-click account deletion",
+    ],
+    links: [{ label: "Try Afterself", href: "https://afterself-pink.vercel.app" }],
+  },
   {
     slug: "matrixo",
     name: "matriXO",
     tagline: "The company I founded, and still build.",
     year: "2023 — now",
     role: "Founder & Product Engineer",
+    group: "product",
     featured: true,
     body: [
       "matriXO looks at what a student has actually covered in college, compares it against what job listings are asking for, and points them at whatever is missing. I started it in 2023 and I have built every part of it since: the product, the architecture, the code, the releases.",
@@ -112,32 +142,12 @@ export const PROJECTS: Project[] = [
     links: [{ label: "matrixo.in", href: "https://matrixo.in" }],
   },
   {
-    slug: "automapp",
-    name: "automapp",
-    tagline: "Describe an outcome. It compiles into a workflow that runs.",
-    year: "2026",
-    role: "Solo build",
-    featured: true,
-    body: [
-      "You describe what you want in one plain sentence. An LLM planner compiles it into a validated workflow document, and a deterministic engine executes that document.",
-      "One rule holds the whole thing up: the model proposes, it never executes. There is no path from model output to running code. The planner can only emit a workflow the Zod-validated DSL already allows.",
-      "That constraint is what makes the rest of it defensible. Inbound email is treated as hostile. Message bodies never reach the planner, and the list of steps is frozen before any email is opened, so an instruction hidden in one has nothing left to widen.",
-    ],
-    tech: ["Next.js 16", "React 19", "TypeScript", "Drizzle ORM", "libSQL / Turso", "Zod", "AES-256-GCM"],
-    highlights: [
-      "60 offline tests, no network required",
-      "SSRF defence: re-resolves DNS on every redirect hop and refuses private address space, including 169.254.169.254",
-      "OAuth tokens encrypted at rest with AES-256-GCM",
-      "Connectors for Gmail, Google Sheets, Telegram and generic HTTP",
-    ],
-    links: [{ label: "Source", href: "https://github.com/shivaganeshtalikota/automapp" }],
-  },
-  {
     slug: "pair",
     name: "pAIr",
     tagline: "Seven agents reading 310 government policy documents so an MSME doesn't have to.",
     year: "2026",
     role: "Team Lead · AI Systems Architect",
+    group: "product",
     featured: true,
     body: [
       "Small Indian businesses lose real money to compliance nobody has the time to decode. pAIr is the thing I wanted to exist for them: a navigator for government schemes and the rules attached to them.",
@@ -152,10 +162,80 @@ export const PROJECTS: Project[] = [
       "Covers CGTMSE, PMEGP, MUDRA, Startup India and Udyam registration",
       "Results translated into 15+ Indian languages",
     ],
-    links: [
-      { label: "Source", href: "https://github.com/shivaganeshtalikota/pAIr-764" },
-      { label: "Live demo", href: "https://pair-code-unnati-proj.vercel.app" },
+    links: [{ label: "Open the live demo", href: "https://pair-code-unnati-proj.vercel.app" }],
+  },
+  {
+    slug: "bookadev",
+    name: "BookADev",
+    tagline: "Fixed-price websites and fixes for small businesses, from vetted developers.",
+    year: "2026",
+    role: "Product · matriXO",
+    group: "product",
+    featured: false,
+    body: [
+      "A matriXO product for small businesses in Hyderabad that need a website built, something fixed, or someone to keep the site healthy every month. Prices are fixed up front and you pay in parts as you see the work.",
+      "Every build comes with a 30-day warranty. The developers are vetted before they ever see a client.",
     ],
+    tech: ["Next.js", "TypeScript", "Vercel"],
+    highlights: ["Fixed prices shown in rupees, before you commit", "30-day warranty on every build", "Monthly care plans"],
+    links: [{ label: "matrixo-ondemand.vercel.app", href: "https://matrixo-ondemand.vercel.app" }],
+  },
+  {
+    slug: "automapp",
+    name: "automapp",
+    tagline: "Describe an outcome. It compiles into a workflow that runs.",
+    year: "2026",
+    role: "Solo build",
+    group: "product",
+    featured: false,
+    body: [
+      "You describe what you want in one plain sentence. An LLM planner compiles it into a validated workflow document, and a deterministic engine executes that document.",
+      "One rule holds the whole thing up: the model proposes, it never executes. There is no path from model output to running code. The planner can only emit a workflow the Zod-validated DSL already allows.",
+      "That constraint is what makes the rest of it defensible. Inbound email is treated as hostile. Message bodies never reach the planner, and the list of steps is frozen before any email is opened, so an instruction hidden in one has nothing left to widen.",
+    ],
+    tech: ["Next.js 16", "React 19", "TypeScript", "Drizzle ORM", "libSQL / Turso", "Zod", "AES-256-GCM"],
+    highlights: [
+      "60 offline tests, no network required",
+      "SSRF defence: re-resolves DNS on every redirect hop and refuses private address space, including 169.254.169.254",
+      "OAuth tokens encrypted at rest with AES-256-GCM",
+      "Connectors for Gmail, Google Sheets, Telegram and generic HTTP",
+    ],
+    links: [],
+  },
+  {
+    slug: "phonerevive",
+    name: "Phone Revive",
+    tagline: "A repair shop's website that books jobs, not just shows prices.",
+    year: "2026",
+    role: "Freelance · Design, build & deploy",
+    group: "client",
+    featured: true,
+    body: [
+      "Phone Revive repairs smartphones in Secunderabad and Hyderabad, at the shop or at your door. The site lists clear prices for screens, batteries and more across 1,000+ phone models, and turns a visit into a booking.",
+      "The shop runs it from an admin panel I built for them, and their own Google Sheet is the database. New bookings arrive as instant email alerts, unfinished ones get a follow-up after 15 minutes, and there is a daily summary every night.",
+    ],
+    tech: ["Next.js 16", "React 19", "TypeScript", "Google Sheets + Apps Script", "Vercel"],
+    highlights: [
+      "Prices for 1,000+ models, with a quote form for anything unlisted",
+      "Admin panel with bookings, prices and insights",
+      "Booking alerts by email, plus one-tap WhatsApp status updates",
+    ],
+    links: [{ label: "phonerevive.in", href: "https://www.phonerevive.in" }],
+  },
+  {
+    slug: "vipl",
+    name: "VIPL Constructions",
+    tagline: "The website of a Hyderabad civil construction firm, on its own domain.",
+    year: "2026",
+    role: "Freelance · Build & deploy",
+    group: "client",
+    featured: false,
+    body: [
+      "VIPL Constructions has been building in Hyderabad since 2013: civil construction, structural fabrication, architectural services and detailing. I built their website so people searching for a contractor can see the work and get in touch.",
+    ],
+    tech: ["React", "Vite", "Cloudflare"],
+    highlights: ["Live on viplconstructions.com", "Built for search: contractors in Hyderabad"],
+    links: [{ label: "viplconstructions.com", href: "https://www.viplconstructions.com" }],
   },
   {
     slug: "thk",
@@ -163,17 +243,104 @@ export const PROJECTS: Project[] = [
     tagline: "A production site for a public figure, live on its own domain.",
     year: "2026",
     role: "Build & deploy",
-    featured: true,
+    group: "client",
+    featured: false,
     body: [
-      "A public-profile site in React and Vite, on its own domain. Real client work with a real audience watching, which is a different kind of pressure to a side project.",
+      "The public site of Talikota Hari Krishna, Trust Board Member of the Sri Kanaka Durga Temple at Indrakeeladri, Vijayawada. React and Vite, on its own domain, in English and Telugu. Real client work with a real audience watching, which is a different kind of pressure to a side project.",
       "I wrote most of the codebase and owned the build, the domain and the deploy pipeline all the way to production.",
     ],
     tech: ["React", "Vite", "JavaScript", "Vercel"],
     highlights: ["Live in production on its own domain", "Authored 49 of 52 commits"],
-    links: [
-      { label: "Visit", href: "https://talikotaharikrishna.com" },
-      { label: "Source", href: "https://github.com/shivaganeshtalikota/THK-Website" },
+    links: [{ label: "talikotaharikrishna.com", href: "https://www.talikotaharikrishna.com" }],
+  },
+  {
+    slug: "itdp",
+    name: "iTDP Telangana",
+    tagline: "A rebuilt site for the IT wing of the Telugu Desam Party in Telangana.",
+    year: "2026",
+    role: "Freelance · Rebuild from scratch",
+    group: "client",
+    featured: false,
+    body: [
+      "I rebuilt itdptelangana.com from scratch, replacing an old site-builder page. It covers programmes across the state with their photographs, in English and Telugu, and has a poster maker so members can make their own campaign posters.",
+      "Content is edited from an admin console, which commits data straight into the repository so the site rebuilds itself. The existing member registration app kept working through the switch.",
     ],
+    tech: ["React", "Vite", "Tailwind", "Vercel"],
+    highlights: ["English and Telugu", "Make-your-own campaign posters", "Swapped in without breaking member registration"],
+    links: [{ label: "itdptelangana.com", href: "https://itdptelangana.com" }],
+  },
+  {
+    slug: "scanseq",
+    name: "ScanSeq",
+    tagline: "Your webcam becomes a music instrument.",
+    year: "2026",
+    role: "Solo build",
+    group: "lab",
+    featured: false,
+    body: [
+      "ScanSeq reads light and motion through your camera and turns them into live, generative melodies. Wave a hand, move a lamp, and the sequence changes. It runs entirely in the browser.",
+    ],
+    tech: ["JavaScript", "Web Audio", "Camera API"],
+    highlights: ["Real-time, nothing to install"],
+    links: [{ label: "Play with it", href: "https://scanseqjs.vercel.app" }],
+  },
+  {
+    slug: "nexus",
+    name: "NEXUS",
+    tagline: "A 3D particle universe you steer with your hands.",
+    year: "2026",
+    role: "Solo build",
+    group: "lab",
+    featured: false,
+    body: [
+      "Hand tracking in the browser drives a field of particles in 3D. Open your hand, pinch, move, and the universe follows. No controller, no install, just a webcam.",
+    ],
+    tech: ["Three.js", "MediaPipe", "JavaScript"],
+    highlights: ["Gesture control with hand tracking"],
+    links: [{ label: "Open NEXUS", href: "https://realtime-3d-moving-model-ai.vercel.app" }],
+  },
+  {
+    slug: "tetris-3d",
+    name: "Tetris 3D",
+    tagline: "The falling-block puzzle, rebuilt in 3D, with a global leaderboard.",
+    year: "2026",
+    role: "Solo build",
+    group: "lab",
+    featured: false,
+    body: [
+      "A 3D take on the falling-block puzzle that runs in the browser, with smooth animation and a global leaderboard so you can see where you rank.",
+    ],
+    tech: ["JavaScript", "3D", "Firebase"],
+    highlights: ["Global leaderboard", "No download"],
+    links: [{ label: "Play", href: "https://tetris-3d-game.vercel.app" }],
+  },
+  {
+    slug: "infinova",
+    name: "Invoice Financing dApp",
+    tagline: "Small businesses get paid early on invoices, settled on Algorand.",
+    year: "2025",
+    role: "Hackathon build",
+    group: "lab",
+    featured: false,
+    body: [
+      "Built at a hackathon: a business uploads an unpaid invoice, investors fund it early, and settlement happens on the Algorand blockchain.",
+    ],
+    tech: ["React", "Algorand", "Web3"],
+    highlights: ["Built for the Infinova hackathon"],
+    links: [{ label: "Open the dApp", href: "https://infinova-hackathon.vercel.app" }],
+  },
+  {
+    slug: "snake",
+    name: "Snake",
+    tagline: "The classic, written from scratch for fun.",
+    year: "2026",
+    role: "Solo build",
+    group: "lab",
+    featured: false,
+    body: ["A game loop, collision detection and a score. Small, but it is the kind of thing that teaches you timing."],
+    tech: ["JavaScript", "Canvas"],
+    highlights: [],
+    links: [{ label: "Play", href: "https://snake-game-beige-mu.vercel.app" }],
   },
   {
     slug: "propchain",
@@ -181,6 +348,7 @@ export const PROJECTS: Project[] = [
     tagline: "Fractional ownership of land, tokenised on-chain.",
     year: "2025",
     role: "Builder",
+    group: "earlier",
     featured: false,
     archived: true,
     body: [
@@ -196,6 +364,7 @@ export const PROJECTS: Project[] = [
     tagline: "Personalised learning content, generated automatically.",
     year: "2025",
     role: "Builder",
+    group: "earlier",
     featured: false,
     archived: true,
     body: [
@@ -211,6 +380,7 @@ export const PROJECTS: Project[] = [
     tagline: "Reading emotional state from text and face together.",
     year: "2025",
     role: "Builder",
+    group: "earlier",
     featured: false,
     archived: true,
     body: [
@@ -226,6 +396,7 @@ export const PROJECTS: Project[] = [
     tagline: "Pulling weight, volume and dimensions straight out of a photo.",
     year: "2024",
     role: "Builder",
+    group: "earlier",
     featured: false,
     archived: true,
     body: [
@@ -250,6 +421,16 @@ export type Role = {
 };
 
 export const EXPERIENCE: Role[] = [
+  {
+    org: "Amazon",
+    title: "ROC Specialist",
+    period: "Oct 2026 — Present",
+    place: "India",
+    current: true,
+    points: [
+      "Joined Amazon as a ROC Specialist in October 2026. It is my primary role; matriXO and freelance builds continue alongside it.",
+    ],
+  },
   {
     org: "matriXO",
     title: "Founder & Product Engineer",
@@ -669,6 +850,21 @@ export type Service = {
 
 export const SERVICES: Service[] = [
   {
+    slug: "build",
+    topic: "project",
+    title: "Websites and AI builds",
+    summary:
+      "For businesses that need a website that brings in enquiries, or a product that needs AI done properly. I take it from the first call to a live site on your own domain, and I stay around after launch.",
+    formats: [
+      "Business website, designed and live on your domain",
+      "Booking, quote and enquiry forms that land in your inbox or sheet",
+      "AI features and agent integrations in an existing product",
+      "MVPs built end to end",
+    ],
+    proof: ["phonerevive.in", "viplconstructions.com", "talikotaharikrishna.com", "itdptelangana.com", "Afterself"],
+    cta: "Start a project",
+  },
+  {
     slug: "talk",
     topic: "talk",
     title: "Talks and keynotes",
@@ -738,6 +934,7 @@ export const TESTIMONIALS = [
 ] as const;
 
 export const CONTACT_TOPICS = [
+  { key: "project", label: "A project" },
   { key: "role", label: "A role" },
   { key: "talk", label: "A talk" },
   { key: "workshop", label: "A workshop" },
@@ -769,7 +966,7 @@ export const QUICK_ANSWERS: { q: string; a: string }[] = [
   },
   {
     q: "What has Shiva Ganesh Talikota built?",
-    a: "His main builds are matriXO, the EdTech platform he founded; automapp, a natural-language automation engine built on the rule that the language model proposes plans but never executes them; and pAIr, a seven-agent AI compliance and government-scheme navigator for Indian MSMEs that retrieves over a 310-document policy corpus and answers in more than fifteen Indian languages. pAIr was Runner-Up at the SAP Code Unnati Innovation Marathon 4.0.",
+    a: "His main builds are Afterself, an AI twin that talks like you for the people you love; matriXO, the EdTech platform he founded; automapp, a natural-language automation engine built on the rule that the language model proposes plans but never executes them; and pAIr, a seven-agent AI compliance and government-scheme navigator for Indian MSMEs that retrieves over a 310-document policy corpus and answers in more than fifteen Indian languages. pAIr was Runner-Up at the SAP Code Unnati Innovation Marathon 4.0. He also builds client websites, including phonerevive.in and viplconstructions.com.",
   },
   {
     q: "Where has Shiva Ganesh Talikota spoken?",
@@ -777,6 +974,10 @@ export const QUICK_ANSWERS: { q: string; a: string }[] = [
   },
   {
     q: "How can I contact Shiva Ganesh Talikota?",
-    a: `By email at ${SITE.email}, via LinkedIn at linkedin.com/in/shivaganesht, on GitHub at github.com/shivaganeshtalikota, or by booking a 1:1 session at topmate.io/shivaganesht. He is open to engineering roles, collaborations and speaking invitations.`,
+    a: `By email at ${SITE.email}, via LinkedIn at linkedin.com/in/shivaganesht, on GitHub at github.com/shivaganeshtalikota, or by booking a 1:1 session at topmate.io/shivaganesht. He takes freelance website and AI projects, and is open to collaborations and speaking invitations. Project enquiries go through ${SITE.url}/contact?topic=project.`,
+  },
+  {
+    q: "Does Shiva Ganesh Talikota take freelance projects?",
+    a: `Yes. He builds business websites and AI features for clients and puts them live on the client's own domain. Live client work includes phonerevive.in (a phone repair shop with online booking), viplconstructions.com (a Hyderabad construction firm), talikotaharikrishna.com and itdptelangana.com. Start at ${SITE.url}/contact?topic=project or write to ${SITE.email}.`,
   },
 ];

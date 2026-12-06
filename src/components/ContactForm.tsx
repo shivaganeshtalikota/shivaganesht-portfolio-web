@@ -14,6 +14,7 @@ type TopicKey = (typeof CONTACT_TOPICS)[number]["key"];
 type State = "idle" | "sending" | "sent" | "error";
 
 const PLACEHOLDER: Record<TopicKey, string> = {
+  project: "What you need built, a link to your current site if you have one, and when you'd like it live.",
   role: "The role, the team, and roughly what you'd want me working on.",
   talk: "The event, the date, the audience, and what you'd like me to talk about.",
   workshop: "Who it's for, how many people, and how long you've got.",
@@ -27,7 +28,10 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 // set in site.ts, or as NEXT_PUBLIC_WEB3FORMS_KEY in Vercel's settings
 const KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY || SITE.web3formsKey;
 
-/* Messages go through Web3Forms straight to my inbox. The key is public by
+/* With no Web3Forms key, messages go through FormSubmit instead, which
+   needs no account: the very first message sends me an "Activate form"
+   email, and every message after that lands in my inbox.
+   Messages go through Web3Forms straight to my inbox. The key is public by
    design (it can only ever deliver to the address it was registered to).
    A hidden honeypot field catches most bots; Web3Forms filters the rest.
    If the key is missing or the service is down, this falls back to
@@ -307,7 +311,8 @@ function TopicPicker({ value, onChange }: { value: TopicKey; onChange: (k: Topic
 }
 
 export function ContactForm() {
-  const [topic, setTopic] = useState<TopicKey>("role");
+  const [topic, setTopic] = useState<TopicKey>("project");
+  const [via, setVia] = useState<"inbox" | "mail">("inbox");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [org, setOrg] = useState("");
@@ -339,13 +344,40 @@ export function ContactForm() {
     setTouched(true);
     if (!ready || state === "sending") return;
 
+    setState("sending");
+
     if (!KEY) {
-      window.location.href = mailtoHref();
-      setState("sent");
+      try {
+        const res = await fetch(`https://formsubmit.co/ajax/${SITE.email}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            _subject: `${label} from ${name.trim()} (shivaganeshtalikota.vercel.app)`,
+            _template: "table",
+            _captcha: "false",
+            _honey: honey ? "bot" : "",
+            _replyto: email.trim(),
+            name: name.trim(),
+            email: email.trim(),
+            organisation: org.trim() || "-",
+            topic: label,
+            message: message.trim(),
+          }),
+        });
+        const data = (await res.json().catch(() => ({}))) as { success?: string | boolean };
+        if (!res.ok || String(data.success) !== "true") throw new Error("rejected");
+        setVia("inbox");
+        setState("sent");
+        field({ type: "pulse" });
+      } catch {
+        // never lose a message: hand it to the visitor's own mail app
+        setVia("mail");
+        window.location.href = mailtoHref();
+        setState("sent");
+      }
       return;
     }
 
-    setState("sending");
     try {
       const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
@@ -364,6 +396,7 @@ export function ContactForm() {
       });
       const data = (await res.json().catch(() => ({}))) as { success?: boolean };
       if (!res.ok || !data.success) throw new Error("rejected");
+      setVia("inbox");
       setState("sent");
       field({ type: "pulse" });
     } catch {
@@ -389,7 +422,7 @@ export function ContactForm() {
               Got it, {name.trim().split(" ")[0] || "thank you"}.
             </p>
             <p className="safe-text mt-5 max-w-[46ch] text-[15.5px] leading-relaxed text-[var(--ink-2)]">
-              {KEY
+              {via === "inbox"
                 ? `It's in my inbox now. I'll reply to ${email.trim()}, usually within a couple of days.`
                 : "Your mail app should have opened with the message ready to send. If it didn't, write to me directly and I'll get back to you."}
             </p>
