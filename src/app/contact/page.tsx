@@ -19,7 +19,7 @@ export default function ContactPage() {
         index="01"
         eyebrow="Contact"
         title={<>Let's <em className="italic">talk.</em></>}
-        lede="Roles, collaborations, or a talk you want someone for. It comes straight to me and I read all of it."
+        lede="A project you need built, a role, or a talk you want someone for. It comes straight to me and I read all of it."
       />
 
       <section className="shell pb-24 md:pb-32">

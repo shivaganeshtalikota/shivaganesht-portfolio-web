@@ -876,7 +876,7 @@ export const SERVICES: Service[] = [
   },
   {
     slug: "workshop",
-    topic: "workshop",
+    topic: "talk",
     title: "Hands-on workshops",
     summary:
       "People leave having built something that works. Your first AI agent, Copilot in VS Code, or going from a prompt to a product in an afternoon.",
@@ -936,11 +936,10 @@ export const TESTIMONIALS = [
 export const CONTACT_TOPICS = [
   { key: "project", label: "A project" },
   { key: "role", label: "A role" },
-  { key: "talk", label: "A talk" },
-  { key: "workshop", label: "A workshop" },
+  { key: "talk", label: "Talk or workshop" },
   { key: "brand", label: "Brand collab" },
   { key: "mentoring", label: "Mentoring" },
-  { key: "other", label: "Something else" },
+  { key: "other", label: "Other" },
 ] as const;
 
 /* Plain facts in the third person, for anyone writing about me and for the

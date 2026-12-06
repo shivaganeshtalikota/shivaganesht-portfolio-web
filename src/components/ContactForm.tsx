@@ -16,8 +16,7 @@ type State = "idle" | "sending" | "sent" | "error";
 const PLACEHOLDER: Record<TopicKey, string> = {
   project: "What you need built, a link to your current site if you have one, and when you'd like it live.",
   role: "The role, the team, and roughly what you'd want me working on.",
-  talk: "The event, the date, the audience, and what you'd like me to talk about.",
-  workshop: "Who it's for, how many people, and how long you've got.",
+  talk: "The event or workshop, the date, who it's for and how many, and what you'd like covered.",
   brand: "The product, what you have in mind, and the timeline.",
   mentoring: "Where you are right now, and what you're stuck on.",
   other: "Tell me what you're working on.",
@@ -25,17 +24,11 @@ const PLACEHOLDER: Record<TopicKey, string> = {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-// set in site.ts, or as NEXT_PUBLIC_WEB3FORMS_KEY in Vercel's settings
-const KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY || SITE.web3formsKey;
 
-/* With no Web3Forms key, messages go through FormSubmit instead, which
-   needs no account: the very first message sends me an "Activate form"
-   email, and every message after that lands in my inbox.
-   Messages go through Web3Forms straight to my inbox. The key is public by
-   design (it can only ever deliver to the address it was registered to).
-   A hidden honeypot field catches most bots; Web3Forms filters the rest.
-   If the key is missing or the service is down, this falls back to
-   opening the visitor's own mail app, so a message is never lost. */
+/* Messages go to /api/contact, which delivers them server side (Google
+   Apps Script to my inbox plus a leads sheet, or Resend). A hidden honeypot
+   field catches most bots. If delivery fails, the form says so and shows my
+   email address, so a message is never lost. */
 
 /* The topic picker, as a piece of Liquid Glass.
 
@@ -246,7 +239,7 @@ function TopicPicker({ value, onChange }: { value: TopicKey; onChange: (k: Topic
     wrap.current?.querySelector<HTMLElement>(`[data-key="${next}"]`)?.focus();
   };
 
-  // tighter on phones, so the six topics sit in two rows down to 375px
+  // one row from sm up; on small phones the six topics wrap to two rows
   const label = "whitespace-nowrap px-2 py-2 text-[13px] sm:px-3.5 sm:text-[13.5px]";
 
   return (
@@ -312,7 +305,6 @@ function TopicPicker({ value, onChange }: { value: TopicKey; onChange: (k: Topic
 
 export function ContactForm() {
   const [topic, setTopic] = useState<TopicKey>("project");
-  const [via, setVia] = useState<"inbox" | "mail">("inbox");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [org, setOrg] = useState("");
@@ -323,7 +315,8 @@ export function ContactForm() {
 
   // /contact?topic=talk preselects the right option
   useEffect(() => {
-    const q = new URLSearchParams(window.location.search).get("topic");
+    let q = new URLSearchParams(window.location.search).get("topic");
+    if (q === "workshop") q = "talk"; // older links
     if (q && CONTACT_TOPICS.some((t) => t.key === q)) setTopic(q as TopicKey);
   }, []);
 
@@ -345,58 +338,24 @@ export function ContactForm() {
     if (!ready || state === "sending") return;
 
     setState("sending");
-
-    if (!KEY) {
-      try {
-        const res = await fetch(`https://formsubmit.co/ajax/${SITE.email}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({
-            _subject: `${label} from ${name.trim()} (shivaganeshtalikota.vercel.app)`,
-            _template: "table",
-            _captcha: "false",
-            _honey: honey ? "bot" : "",
-            _replyto: email.trim(),
-            name: name.trim(),
-            email: email.trim(),
-            organisation: org.trim() || "-",
-            topic: label,
-            message: message.trim(),
-          }),
-        });
-        const data = (await res.json().catch(() => ({}))) as { success?: string | boolean };
-        if (!res.ok || String(data.success) !== "true") throw new Error("rejected");
-        setVia("inbox");
-        setState("sent");
-        field({ type: "pulse" });
-      } catch {
-        // never lose a message: hand it to the visitor's own mail app
-        setVia("mail");
-        window.location.href = mailtoHref();
-        setState("sent");
-      }
-      return;
-    }
-
     try {
-      const res = await fetch("https://api.web3forms.com/submit", {
+      // our own endpoint: Apps Script (inbox + leads sheet) or Resend
+      const res = await fetch("/api/contact", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          access_key: KEY,
-          subject: `${label} — from ${name.trim()}`,
-          from_name: "shivaganeshtalikota.vercel.app",
+          topic: label,
           name: name.trim(),
           email: email.trim(),
-          organisation: org.trim() || "—",
-          topic: label,
+          organisation: org.trim(),
           message: message.trim(),
           botcheck: honey,
+          page: window.location.pathname + window.location.search,
         }),
+        signal: AbortSignal.timeout(20000),
       });
-      const data = (await res.json().catch(() => ({}))) as { success?: boolean };
-      if (!res.ok || !data.success) throw new Error("rejected");
-      setVia("inbox");
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean };
+      if (!res.ok || !data.ok) throw new Error("rejected");
       setState("sent");
       field({ type: "pulse" });
     } catch {
@@ -422,9 +381,7 @@ export function ContactForm() {
               Got it, {name.trim().split(" ")[0] || "thank you"}.
             </p>
             <p className="safe-text mt-5 max-w-[46ch] text-[15.5px] leading-relaxed text-[var(--ink-2)]">
-              {via === "inbox"
-                ? `It's in my inbox now. I'll reply to ${email.trim()}, usually within a couple of days.`
-                : "Your mail app should have opened with the message ready to send. If it didn't, write to me directly and I'll get back to you."}
+              {`It's in my inbox now. I'll reply to ${email.trim()}, usually within a day.`}
             </p>
             <button
               type="button"
@@ -560,16 +517,14 @@ export function ContactForm() {
               disabled={state === "sending"}
               className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--ink)] px-6 py-3.5 text-[15px] text-[var(--bg)] transition-all duration-300 hover:opacity-85 active:scale-[0.985] disabled:cursor-wait disabled:opacity-60 sm:w-auto"
             >
-              {state === "sending" ? "Sending…" : KEY ? "Send message" : "Compose email"}
+              {state === "sending" ? "Sending…" : "Send message"}
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d="M4 12h15M13 6l6 6-6 6" />
               </svg>
             </button>
 
             <p className="safe-text mt-5 text-[12.5px] leading-relaxed text-[var(--ink-3)]">
-              {KEY
-                ? "This comes straight to my inbox. Nothing is stored on this site."
-                : "This opens the message in your own mail app. Nothing is stored on this site."}{" "}
+              This comes straight to my inbox.{" "}
               Rather write directly?{" "}
               <a href={`mailto:${SITE.email}`} className="link-underline text-[var(--accent)]">
                 {SITE.email}
