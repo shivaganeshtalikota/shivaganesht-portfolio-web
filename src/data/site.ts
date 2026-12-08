@@ -973,10 +973,10 @@ export const QUICK_ANSWERS: { q: string; a: string }[] = [
   },
   {
     q: "How can I contact Shiva Ganesh Talikota?",
-    a: `By email at ${SITE.email}, via LinkedIn at linkedin.com/in/shivaganesht, on GitHub at github.com/shivaganeshtalikota, or by booking a 1:1 session at topmate.io/shivaganesht. He takes freelance website and AI projects, and is open to collaborations and speaking invitations. Project enquiries go through ${SITE.url}/contact?topic=project.`,
+    a: `By email at ${SITE.email}, via LinkedIn at linkedin.com/in/shivaganesht, on GitHub at github.com/shivaganeshtalikota, or by booking a 1:1 session at topmate.io/shivaganesht. He takes freelance website and AI projects, and is open to collaborations and speaking invitations. Project enquiries go through ${SITE.url}/hire.`,
   },
   {
     q: "Does Shiva Ganesh Talikota take freelance projects?",
-    a: `Yes. He builds business websites and AI features for clients and puts them live on the client's own domain. Live client work includes phonerevive.in (a phone repair shop with online booking), viplconstructions.com (a Hyderabad construction firm), talikotaharikrishna.com and itdptelangana.com. Start at ${SITE.url}/contact?topic=project or write to ${SITE.email}.`,
+    a: `Yes. He builds business websites and AI features for clients and puts them live on the client's own domain. Live client work includes phonerevive.in (a phone repair shop with online booking), viplconstructions.com (a Hyderabad construction firm), talikotaharikrishna.com and itdptelangana.com. Start at ${SITE.url}/hire or write to ${SITE.email}.`,
   },
 ];

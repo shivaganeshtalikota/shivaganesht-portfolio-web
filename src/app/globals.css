@@ -1093,3 +1093,11 @@ html.lite[data-theme="dark"] {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* Standalone pages (/hire, /admin): no site chrome. See BareMode.tsx. */
+html[data-bare] [data-chrome] {
+  display: none !important;
+}
+html[data-bare] #main {
+  padding-top: 0;
+}

@@ -5,9 +5,13 @@ import { ProjectCard } from "@/components/ProjectCard";
 import { Reveal, Stagger, StaggerItem } from "@/components/Reveal";
 import { Arrow, Button, SectionHead } from "@/components/ui";
 import { Testimonials } from "@/components/Testimonials";
-import { ABOUT_SHORT, AWARDS, EVENTS, PROJECTS } from "@/data/site";
+import { ABOUT_SHORT, AWARDS, EVENTS, PROJECTS as STATIC_PROJECTS } from "@/data/site";
+import { applyConfig, getSiteConfig } from "@/lib/site-config";
 
-export default function HomePage() {
+export const revalidate = 300;
+
+export default async function HomePage() {
+  const PROJECTS = applyConfig(STATIC_PROJECTS, await getSiteConfig());
   const featured = PROJECTS.filter((p) => p.featured);
   const rail = EVENTS.slice(0, 6);
   const top = AWARDS.slice(0, 3);

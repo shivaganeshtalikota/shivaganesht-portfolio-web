@@ -14,6 +14,7 @@ import { ScrollRail } from "@/components/ScrollRail";
 import { Secrets } from "@/components/Secrets";
 import { Shortcuts } from "@/components/Shortcuts";
 import { JsonLd } from "@/components/JsonLd";
+import { Tracking } from "@/components/Tracking";
 import "./globals.css";
 
 const serif = Instrument_Serif({
@@ -259,31 +260,40 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             // theme before first paint, and whether this load gets the intro:
             // every time a page is opened, never for reduced motion (moving
             // between pages inside the site doesn't reload, so it doesn't replay)
-            __html: `(function(){var d=document.documentElement;try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light'){d.setAttribute('data-theme',t)}}catch(e){}try{var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;d.setAttribute('data-intro',rm?'done':'on')}catch(e){d.setAttribute('data-intro','done')}try{var n=navigator,c=n.connection;if((n.deviceMemory&&n.deviceMemory<=4)||(n.hardwareConcurrency&&n.hardwareConcurrency<=2)||(c&&c.saveData)){d.classList.add('lite')}}catch(e){}})();`,
+            __html: `(function(){var d=document.documentElement;try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light'){d.setAttribute('data-theme',t)}}catch(e){}var p=location.pathname,bare=p.indexOf('/hire')===0||p.indexOf('/admin')===0;if(bare){d.setAttribute('data-bare','')}try{var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;d.setAttribute('data-intro',rm||bare?'done':'on')}catch(e){d.setAttribute('data-intro','done')}try{var n=navigator,c=n.connection;if((n.deviceMemory&&n.deviceMemory<=4)||(n.hardwareConcurrency&&n.hardwareConcurrency<=2)||(c&&c.saveData)){d.classList.add('lite')}}catch(e){}})();`,
           }}
         />
         <JsonLd data={graph} />
       </head>
       <body>
-        <Intro />
+        <div data-chrome className="contents">
+          <Intro />
+        </div>
         <Providers>
           <ScrollReset />
-          <Field3D />
+          <div data-chrome className="contents">
+            <Field3D />
+          </div>
           <a
             href="#main"
             className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-[var(--accent)] focus:px-5 focus:py-2.5 focus:text-sm focus:text-[var(--accent-ink)]"
           >
             Skip to content
           </a>
-          <Nav />
-          <ScrollRail />
+          <div data-chrome className="contents">
+            <Nav />
+            <ScrollRail />
+          </div>
           <main id="main">{children}</main>
-          <Footer />
-          <Easter />
-          <Terminal />
-          <Secrets />
-          <Shortcuts />
+          <div data-chrome className="contents">
+            <Footer />
+            <Easter />
+            <Terminal />
+            <Secrets />
+            <Shortcuts />
+          </div>
           <Analytics />
+          <Tracking />
         </Providers>
       </body>
     </html>

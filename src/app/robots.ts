@@ -26,8 +26,8 @@ const ANSWER_ENGINES = [
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      { userAgent: "*", allow: "/" },
-      ...ANSWER_ENGINES.map((ua) => ({ userAgent: ua, allow: "/" })),
+      { userAgent: "*", allow: "/", disallow: ["/admin", "/api/"] },
+      ...ANSWER_ENGINES.map((ua) => ({ userAgent: ua, allow: "/", disallow: ["/admin", "/api/"] })),
     ],
     sitemap: `${SITE.url}/sitemap.xml`,
     host: SITE.url,

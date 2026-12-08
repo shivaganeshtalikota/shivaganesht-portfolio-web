@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform, useVelocity } from "motion/react";
 import { CONTACT_TOPICS, SITE } from "@/data/site";
 import { field } from "@/lib/field";
+import { captureSource, getSource, track } from "@/lib/track";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -315,6 +316,7 @@ export function ContactForm() {
 
   // /contact?topic=talk preselects the right option
   useEffect(() => {
+    captureSource();
     let q = new URLSearchParams(window.location.search).get("topic");
     if (q === "workshop") q = "talk"; // older links
     if (q && CONTACT_TOPICS.some((t) => t.key === q)) setTopic(q as TopicKey);
@@ -350,6 +352,7 @@ export function ContactForm() {
           organisation: org.trim(),
           message: message.trim(),
           botcheck: honey,
+          source: getSource(),
           page: window.location.pathname + window.location.search,
         }),
         signal: AbortSignal.timeout(20000),
@@ -357,6 +360,7 @@ export function ContactForm() {
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean };
       if (!res.ok || !data.ok) throw new Error("rejected");
       setState("sent");
+      track("generate_lead", { form: "contact", topic: label });
       field({ type: "pulse" });
     } catch {
       setState("error");

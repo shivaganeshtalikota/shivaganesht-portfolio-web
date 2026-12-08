@@ -3,6 +3,7 @@ import { EVENTS, EXTRA_ROUTES, NAV, SITE } from "@/data/site";
 
 const PRIORITY: Record<string, number> = {
   "/": 1,
+  "/hire": 0.95,
   "/work-with-me": 0.95,
   "/projects": 0.9,
   "/about": 0.9,
@@ -24,12 +25,13 @@ const IMAGES: Record<string, string[]> = {
   "/awards": ["/portrait/gwr-award.webp"],
   "/speaking": EVENTS.flatMap((e) => e.photos.map((p) => p.src)),
   "/speaking-kit": ["/portrait/hero.webp", "/portrait/wide.webp", "/portrait/microsoft.webp"],
+  "/hire": ["/work/phonerevive.webp", "/work/vipl.webp", "/work/thk.webp", "/work/itdp.webp"],
   "/brand": ["/brand/mark-night.png", "/brand/mark-paper.png", "/brand/lockup-night.png"],
 };
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
-  return [...NAV, ...EXTRA_ROUTES].map((n) => ({
+  return [...NAV, ...EXTRA_ROUTES, { href: "/hire" }].map((n) => ({
     url: `${SITE.url}${n.href === "/" ? "" : n.href}`,
     lastModified: now,
     changeFrequency: n.href === "/" || n.href === "/now" ? ("weekly" as const) : ("monthly" as const),

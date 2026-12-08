@@ -128,7 +128,7 @@ export default function WorkWithMePage() {
                     <Button href={s.external}>{s.cta}</Button>
                   ) : (
                     <Link
-                      href={`/contact?topic=${s.topic}`}
+                      href={s.topic === "project" ? "/hire" : `/contact?topic=${s.topic}`}
                       className="inline-flex items-center gap-2 rounded-full bg-[var(--ink)] px-6 py-3 text-[14.5px] text-[var(--bg)] transition-opacity duration-300 hover:opacity-85"
                     >
                       {s.cta}

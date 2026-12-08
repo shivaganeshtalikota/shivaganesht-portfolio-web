@@ -3,7 +3,10 @@ import { Crumbs } from "@/components/JsonLd";
 import { Button, PageHeader } from "@/components/ui";
 import { ProjectCard } from "@/components/ProjectCard";
 import { Reveal, Stagger, StaggerItem } from "@/components/Reveal";
-import { PROJECTS } from "@/data/site";
+import { PROJECTS as STATIC_PROJECTS } from "@/data/site";
+import { applyConfig, getSiteConfig } from "@/lib/site-config";
+
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   alternates: { canonical: "/projects" },
@@ -30,7 +33,8 @@ const SECTIONS = [
   },
 ] as const;
 
-export default function ProjectsPage() {
+export default async function ProjectsPage() {
+  const PROJECTS = applyConfig(STATIC_PROJECTS, await getSiteConfig());
   const products = PROJECTS.filter((p) => p.group === "product");
   const live = PROJECTS.filter((p) => p.links.length > 0);
   let n = products.length;
@@ -68,7 +72,7 @@ export default function ProjectsPage() {
               ))}
             </ul>
             <div className="mt-6 border-t border-[var(--rule)] pt-5">
-              <Button href="/contact?topic=project">Start a project</Button>
+              <Button href="/hire">Start a project</Button>
             </div>
           </div>
         </Reveal>

@@ -1,7 +1,7 @@
 import type { Project } from "@/data/site";
 import { Tag } from "./ui";
 
-export function ProjectCard({ project, index }: { project: Project; index: number }) {
+export function ProjectCard({ project, index }: { project: Project & { badge?: string }; index: number }) {
   const n = String(index + 1).padStart(2, "0");
 
   return (
@@ -15,7 +15,12 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
             {project.tagline}
           </p>
         </div>
-        <span className="label shrink-0 pt-1">{n}</span>
+        <span className="flex shrink-0 flex-col items-end gap-2 pt-1">
+          <span className="label">{n}</span>
+          {project.badge && (
+            <span className="rounded-full bg-[var(--accent)] px-2.5 py-0.5 text-[11px] text-[var(--accent-ink)]">{project.badge}</span>
+          )}
+        </span>
       </header>
 
       <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-3">
