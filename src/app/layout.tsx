@@ -62,6 +62,12 @@ export const metadata: Metadata = {
   referrer: "origin-when-cross-origin",
   formatDetection: { email: false, address: false, telephone: false },
   alternates: { canonical: "/" },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GSC_VERIFICATION || undefined,
+    other: process.env.NEXT_PUBLIC_BING_VERIFICATION
+      ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_VERIFICATION }
+      : undefined,
+  },
   openGraph: {
     type: "profile",
     firstName: "Shiva Ganesh",
@@ -148,7 +154,11 @@ const graph = {
       alumniOf: {
         "@type": "CollegeOrUniversity",
         name: "Kommuri Pratap Reddy Institute of Technology",
-        address: { "@type": "PostalAddress", addressLocality: "Hyderabad", addressCountry: "IN" },
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Hyderabad",
+          addressCountry: "IN",
+        },
       },
       knowsAbout: [
         "Artificial Intelligence",
@@ -164,25 +174,48 @@ const graph = {
         "Firebase",
         "EdTech",
         "Blockchain",
+        "Website design",
+        "Web development",
+        "Search engine optimisation",
       ],
-      knowsLanguage: LANGUAGES.map((l) => ({ "@type": "Language", name: l.name, alternateName: l.code })),
-      seeks: { "@type": "Demand", name: SITE.availableLabel },
-      hasOccupation: {
-        "@type": "Occupation",
-        name: "Product Engineer",
-        occupationLocation: { "@type": "City", name: "Hyderabad" },
-        skills: "Agentic AI, multi-agent systems, Next.js, TypeScript, Python, FastAPI, Firebase",
-      },
-      makesOffer: SERVICES.map((s) => ({
-        "@type": "Offer",
-        itemOffered: {
-          "@type": "Service",
-          name: s.title,
-          description: s.summary,
-          url: `${SITE.url}/work-with-me#${s.slug}`,
-        },
-        areaServed: { "@type": "Country", name: "India" },
+      knowsLanguage: LANGUAGES.map((l) => ({
+        "@type": "Language",
+        name: l.name,
+        alternateName: l.code,
       })),
+      seeks: { "@type": "Demand", name: SITE.availableLabel },
+      hasOccupation: [
+        {
+          "@type": "Occupation",
+          name: "Product Engineer",
+          occupationLocation: { "@type": "City", name: "Hyderabad" },
+          skills: "Agentic AI, multi-agent systems, Next.js, TypeScript, Python, FastAPI, Firebase",
+        },
+        {
+          "@type": "Occupation",
+          name: "Freelance Web Developer",
+          occupationLocation: { "@type": "City", name: "Hyderabad" },
+          skills: "Business websites, web apps, e-commerce, SEO, Next.js",
+        },
+      ],
+      makesOffer: [
+        {
+          "@type": "Offer",
+          itemOffered: { "@id": `${SITE.url}/hire#service` },
+          url: `${SITE.url}/hire`,
+          areaServed: { "@type": "Country", name: "India" },
+        },
+        ...SERVICES.map((s) => ({
+          "@type": "Offer",
+          itemOffered: {
+            "@type": "Service",
+            name: s.title,
+            description: s.summary,
+            url: `${SITE.url}/work-with-me#${s.slug}`,
+          },
+          areaServed: { "@type": "Country", name: "India" },
+        })),
+      ],
       sameAs: [
         "https://github.com/shivaganeshtalikota",
         "https://www.linkedin.com/in/shivaganesht",
@@ -232,8 +265,22 @@ const graph = {
       dateCreated: a.year,
       creator: { "@id": personId },
     })),
-    ...[...EVENTS.map((e) => ({ title: e.title, venue: e.venue, year: e.year, role: e.role, note: e.blurb })),
-        ...TALKS.map((t) => ({ title: t.title, venue: t.venue, year: t.year, role: t.role, note: t.note }))]
+    ...[
+      ...EVENTS.map((e) => ({
+        title: e.title,
+        venue: e.venue,
+        year: e.year,
+        role: e.role,
+        note: e.blurb,
+      })),
+      ...TALKS.map((t) => ({
+        title: t.title,
+        venue: t.venue,
+        year: t.year,
+        role: t.role,
+        note: t.note,
+      })),
+    ]
       .filter((e) => /speaker|host|organis/i.test(e.role))
       .map((e) => ({
         "@type": "Event",
@@ -241,7 +288,11 @@ const graph = {
         startDate: e.year.slice(0, 4),
         description: e.note,
         eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-        location: { "@type": "Place", name: e.venue, address: { "@type": "PostalAddress", addressCountry: "IN" } },
+        location: {
+          "@type": "Place",
+          name: e.venue,
+          address: { "@type": "PostalAddress", addressCountry: "IN" },
+        },
         performer: { "@id": personId },
       })),
   ],
@@ -249,11 +300,7 @@ const graph = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en-IN"
-      suppressHydrationWarning
-      className={`${serif.variable} ${sans.variable} ${mono.variable}`}
-    >
+    <html lang="en-IN" suppressHydrationWarning className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
       <head>
         <script
           dangerouslySetInnerHTML={{

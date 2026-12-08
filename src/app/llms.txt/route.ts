@@ -1,18 +1,35 @@
-import { AWARDS, EDUCATION, EVENTS, EXPERIENCE, LANGUAGES, PROJECTS, QUICK_ANSWERS, SERVICES, SITE, TALKS, TESTIMONIALS } from "@/data/site";
+import { HIRE_URL, NICHES, PACKAGES, STEPS, WORK, hireFaq, priceLine } from "@/data/hire";
+import { getSiteConfig, type SiteConfig } from "@/lib/site-config";
+import {
+  AWARDS,
+  EDUCATION,
+  EVENTS,
+  EXPERIENCE,
+  LANGUAGES,
+  PROJECTS,
+  QUICK_ANSWERS,
+  SERVICES,
+  SITE,
+  TALKS,
+  TESTIMONIALS,
+} from "@/data/site";
 
-export const dynamic = "force-static";
+// Rebuilt every few minutes so prices and availability set in /admin show up here too.
+export const revalidate = 300;
 
 /* llms.txt — a clean, factual summary for answer engines and AI crawlers.
    Everything here is either self-attested by Shiva or independently
    verified; award wording is deliberately precise. */
 
-function build() {
+function build(hire: SiteConfig["hire"]) {
   const L: string[] = [];
   const p = (s = "") => L.push(s);
 
   p(`# ${SITE.name}`);
   p();
-  p(`> ${SITE.role} in ${SITE.location}. Founded matriXO in 2023. Builds AI systems, ships them, and talks about them in public.`);
+  p(
+    `> ${SITE.role} in ${SITE.location}. Founded matriXO in 2023. Builds AI systems, ships them, and talks about them in public.`,
+  );
   p();
   p(`- Canonical site: ${SITE.url}`);
   p(`- Contact: ${SITE.email}`);
@@ -21,6 +38,47 @@ function build() {
   p(`- Mentoring: ${SITE.topmate}`);
   p(`- Company: matriXO — https://matrixo.in`);
   p(`- Status: ${SITE.availableLabel}`);
+  p(`- Hire for a website or web app: ${HIRE_URL}`);
+  p();
+
+  p(`## Hire him to build a website or web app`);
+  p();
+  p(`Shiva Ganesh Talikota is a freelance website and web app developer based in Hyderabad, Telangana, India.`);
+  p(`He designs, builds and launches fast, mobile-first websites for small and local businesses, with WhatsApp,`);
+  p(`call buttons, Google Maps and SEO built in. Clients deal with him directly from the first call to launch.`);
+  p(`He works with ${NICHES.join(", ")}. Most clients are in Hyderabad and Secunderabad; he works with`);
+  p(`businesses anywhere in India over call and WhatsApp.`);
+  p();
+  p(`- Enquire (free quote within 24 hours): ${HIRE_URL}`);
+  p(
+    `- Typical timeline: a one-page site is live in one to two weeks; larger sites and apps are quoted with a timeline.`,
+  );
+  const prices = priceLine(hire);
+  if (prices) p(`- Starting prices: ${prices}. Final price is quoted after a short call.`);
+  else p(`- Pricing: a written, itemised quote within 24 hours of an enquiry.`);
+  if (hire.showSlots)
+    p(
+      `- Availability: ${hire.slotsOpen > 0 ? `${hire.slotsOpen} project slot(s) open this month` : "booked this month, taking enquiries for next month"}.`,
+    );
+  p(`- Ownership: the client owns the domain, hosting, code and logins.`);
+  p();
+  p(`### Packages`);
+  for (const pk of PACKAGES) {
+    const pr = hire.showPrices && hire.prices[pk.key] ? ` (from ${hire.prices[pk.key]})` : "";
+    p(`- ${pk.name}${pr}: ${pk.line} For ${pk.for.toLowerCase()}. ${pk.items.join("; ")}.`);
+  }
+  p();
+  p(`### How a project runs`);
+  STEPS.forEach(([t, d], i) => p(`${i + 1}. ${t}: ${d}`));
+  p();
+  p(`### Live websites he has built`);
+  for (const w of WORK) p(`- ${w.name} (${w.url.replace(/^https?:\/\//, "")}): ${w.kind}. ${w.what}`);
+  p();
+  p(`### Questions businesses ask`);
+  for (const [q, a] of hireFaq(hire)) {
+    p(`- Q: ${q}`);
+    p(`  A: ${a}`);
+  }
   p();
 
   p(`## Summary`);
@@ -133,6 +191,7 @@ function build() {
   p(`- ${SITE.url}/awards — recognition and certifications`);
   p(`- ${SITE.url}/now — what he is working on at the moment, kept current`);
   p(`- ${SITE.url}/speaking-kit — bio at three lengths, headshots, topics, past talks`);
+  p(`- ${SITE.url}/hire — hire him to build a website or web app for your business`);
   p(`- ${SITE.url}/work-with-me — talks, workshops, brand collaborations, roles`);
   p(`- ${SITE.url}/contact — how to get in touch`);
   p();
@@ -140,8 +199,9 @@ function build() {
   return L.join("\n");
 }
 
-export function GET() {
-  return new Response(build(), {
+export async function GET() {
+  const { hire } = await getSiteConfig();
+  return new Response(build(hire), {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
       "Cache-Control": "public, max-age=3600, s-maxage=86400",

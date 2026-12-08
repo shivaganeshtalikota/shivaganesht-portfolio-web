@@ -6,6 +6,7 @@ import { HireForm } from "@/components/HireForm";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE } from "@/data/site";
 import { getSiteConfig } from "@/lib/site-config";
+import { HIRE_URL, NICHES, PACKAGES, PAINS, PROMISES, STEPS, WORK, hireFaq, priceNumber } from "@/data/hire";
 
 /* The one page ads, posts and WhatsApp messages point at. It stands alone:
    no site nav to wander off into, everything a business owner needs to
@@ -15,168 +16,56 @@ import { getSiteConfig } from "@/lib/site-config";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: { absolute: "Website for your business, live in weeks | Shiva Ganesh Talikota" },
+  title: {
+    absolute: "Website Developer in Hyderabad for Small Businesses | Shiva Ganesh Talikota",
+  },
   description:
-    "Fast, mobile-first websites and web apps for small businesses in Hyderabad and across India. Free quote in 24 hours. Live client sites: Phone Revive, VIPL Constructions and more.",
+    "Freelance website and web app developer in Hyderabad. Fast, mobile-first business websites with WhatsApp, Google Maps and SEO built in, live in 1 to 2 weeks. Free quote in 24 hours.",
   alternates: { canonical: "/hire" },
   keywords: [
     "website developer Hyderabad",
-    "website design for small business India",
     "freelance web developer Hyderabad",
-    "business website cost India",
+    "website designer Hyderabad",
+    "website design for small business India",
+    "business website cost Hyderabad",
     "web app developer Hyderabad",
-    "website for shop",
+    "ecommerce website developer Hyderabad",
     "website for clinic",
     "website for builders",
+    "website for shop",
+    "local SEO Hyderabad",
   ],
   openGraph: {
     title: "Get a website that brings in customers",
-    description: "Built and launched by one developer, from first call to launch day. Free quote in 24 hours.",
-    url: `${SITE.url}/hire`,
+    description:
+      "Built and launched by one developer in Hyderabad, from first call to launch day. Free quote in 24 hours.",
+    url: HIRE_URL,
+    siteName: SITE.name,
+    locale: "en_IN",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Get a website that brings in customers",
+    description:
+      "Fast, mobile-first business websites from a Hyderabad developer. Live in weeks. Free quote in 24 hours.",
   },
 };
 
-const WORK = [
-  {
-    img: "phonerevive",
-    name: "Phone Revive",
-    kind: "Phone repair shop, Secunderabad",
-    what: "Customers search their phone model, see the repair price and book a repair or a callback in a few taps.",
-    url: "https://www.phonerevive.in",
-  },
-  {
-    img: "vipl",
-    name: "VIPL Constructions",
-    kind: "Civil construction firm, Hyderabad",
-    what: "Services, ongoing projects and a free-quote flow that turns visitors into site enquiries.",
-    url: "https://www.viplconstructions.com",
-  },
-  {
-    img: "thk",
-    name: "Talikota Hari Krishna",
-    kind: "Official site of a public figure",
-    what: "Bilingual, English and Telugu, with media, news and a public-facing profile on its own domain.",
-    url: "https://www.talikotaharikrishna.com",
-  },
-  {
-    img: "itdp",
-    name: "iTDP Telangana",
-    kind: "IT wing of a political party",
-    what: "Rebuilt from scratch: programmes, a photo archive and a poster maker supporters actually use.",
-    url: "https://itdptelangana.com",
-  },
-  {
-    img: "afterself",
-    name: "Afterself",
-    kind: "My own AI product",
-    what: "An AI app in six Indian languages with sign-in, encryption and UPI and card payments.",
-    url: "https://afterself-pink.vercel.app",
-  },
-  {
-    img: "matrixo",
-    name: "matriXO",
-    kind: "My EdTech company",
-    what: "Events, registrations and sign-in for 2,000+ students, running at 99.9% uptime.",
-    url: "https://matrixo.in",
-  },
-];
-
-const PAINS = [
-  "People search for what you sell, and find your competitor first.",
-  "Your current site looks broken on a phone, loads slowly, or doesn't exist.",
-  "An agency quoted you months and a big number for a simple site.",
-  "The last developer took the advance and stopped replying.",
-];
-
-const PROMISES = [
-  ["Written quote in 24 hours", "Itemised, so you know exactly what you're paying for before you pay anything."],
-  ["A live preview from week one", "You watch the site come together on a real link and give feedback as it grows."],
-  ["Built for phones first", "Most of your customers will see it on a phone, so that's where it's designed and tested."],
-  ["Found on Google", "Page titles, a sitemap, fast loading and your Google Business Profile, set up properly."],
-  ["Leads straight to you", "WhatsApp, call and enquiry buttons that land in your phone and inbox the moment someone asks."],
-  ["You own everything", "Domain, hosting, code and logins are in your name. No lock-in, ever."],
-  ["Pay in milestones", "Part to start, the rest as the work is done and you've seen it."],
-  ["Support after launch", "30 days of free fixes, then help whenever you need a change."],
-];
-
-const PACKAGES = [
-  {
-    key: "launch" as const,
-    name: "Launch",
-    for: "Shops, clinics, coaches, freelancers",
-    line: "A one-page site that makes the phone ring.",
-    items: [
-      "One fast, mobile-first page",
-      "WhatsApp, call and enquiry buttons",
-      "Google Maps and Business Profile",
-      "Domain and hosting set up in your name",
-    ],
-  },
-  {
-    key: "business" as const,
-    name: "Business",
-    for: "Builders, schools, agencies, growing brands",
-    line: "A full site that answers every question before they call.",
-    items: [
-      "Up to 8 pages: services, projects, gallery, about",
-      "SEO set up on every page",
-      "English plus Telugu or Hindi if you need it",
-      "Analytics so you see where customers come from",
-    ],
-    popular: true,
-  },
-  {
-    key: "app" as const,
-    name: "Custom",
-    for: "When a website isn't enough",
-    line: "Web apps, booking systems and AI tools.",
-    items: [
-      "Bookings, dashboards and customer portals",
-      "UPI and card payments",
-      "AI chat assistants trained on your business",
-      "Admin panel to run it yourself",
-    ],
-  },
-];
-
-const STEPS = [
-  ["Tell me what you need", "Two minutes, using the form below."],
-  ["Free call and a quote", "A 20-minute call, then a written quote and timeline within 24 hours."],
-  ["I build, you watch", "Progress on a live link. Feedback goes straight to me."],
-  ["Launch and handover", "Live on your domain, everything handed over, 30 days of free fixes."],
-];
-
-const FAQ = [
-  [
-    "How much does a website cost?",
-    "It depends on the pages and features you need. You get a written, itemised quote within 24 hours of telling me what you want, before you pay anything.",
-  ],
-  [
-    "How long does it take?",
-    "A one-page site is usually live in one to two weeks. Bigger sites and apps take longer, and your quote includes a timeline.",
-  ],
-  [
-    "Do I need to buy a domain and hosting first?",
-    "No. I set them up in your name, or use the ones you already have. You keep full ownership either way.",
-  ],
-  [
-    "Can I update the site myself?",
-    "Yes, if you want to. I can add a simple way to change text and photos, or make updates for you.",
-  ],
-  [
-    "Do you only work in Hyderabad?",
-    "Most clients so far are in Hyderabad, but calls and WhatsApp work from anywhere in India or abroad.",
-  ],
-  [
-    "What do you need from me?",
-    "Your logo if you have one, photos of your work, and 20 minutes to talk about your business. I can write the words for you.",
-  ],
-];
-
 function Check() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="mt-[3px] shrink-0">
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="var(--accent)"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+      className="mt-[3px] shrink-0"
+    >
       <path d="M5 12.5l4.5 4.5L19 7.5" />
     </svg>
   );
@@ -192,42 +81,189 @@ function Cta({ children = "Get a free quote", big = false }: { children?: React.
       }`}
     >
       {children}
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <svg
+        width="15"
+        height="15"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden
+      >
         <path d="M4 12h15M13 6l6 6-6 6" />
       </svg>
     </a>
   );
 }
 
-const H2 = "font-[family-name:var(--font-serif)] text-[clamp(32px,5vw,52px)] leading-[1.05] tracking-[-0.01em] text-balance";
+const H2 =
+  "font-[family-name:var(--font-serif)] text-[clamp(32px,5vw,52px)] leading-[1.05] tracking-[-0.01em] text-balance";
 
 export default async function HirePage() {
   const cfg = await getSiteConfig();
   const { hire } = cfg;
   const live = WORK.length;
 
+  const faq = hireFaq(hire);
+  const personId = `${SITE.url}/#person`;
+  const serviceId = `${HIRE_URL}#service`;
+
   const faqLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+    "@id": `${HIRE_URL}#faq`,
+    mainEntity: faq.map(([q, a]) => ({
+      "@type": "Question",
+      name: q,
+      acceptedAnswer: { "@type": "Answer", text: a },
+    })),
   };
-  const serviceLd = {
+
+  /* One graph: the page, its breadcrumb, the service (a local business
+     with an offer catalogue) and the live client sites as its portfolio,
+     all tied back to the Person defined in the root layout. */
+  const graphLd = {
     "@context": "https://schema.org",
-    "@type": "ProfessionalService",
-    name: `${SITE.name}, website and web app development`,
-    url: `${SITE.url}/hire`,
-    image: `${SITE.url}/portrait/hero.webp`,
-    email: SITE.email,
-    areaServed: { "@type": "Country", name: "India" },
-    address: { "@type": "PostalAddress", addressLocality: "Hyderabad", addressRegion: "Telangana", addressCountry: "IN" },
-    founder: { "@type": "Person", name: SITE.name, url: SITE.url },
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${HIRE_URL}#webpage`,
+        url: HIRE_URL,
+        name: "Website developer in Hyderabad for small businesses",
+        description: metadata.description,
+        inLanguage: "en-IN",
+        isPartOf: { "@id": `${SITE.url}/#website` },
+        about: { "@id": serviceId },
+        mainEntity: { "@id": serviceId },
+        breadcrumb: { "@id": `${HIRE_URL}#breadcrumb` },
+        primaryImageOfPage: `${SITE.url}/work/phonerevive.webp`,
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${HIRE_URL}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: SITE.name, item: SITE.url },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Hire for a website or app",
+            item: HIRE_URL,
+          },
+        ],
+      },
+      {
+        "@type": "ProfessionalService",
+        "@id": serviceId,
+        name: `${SITE.name}, websites and web apps`,
+        alternateName: "Shiva Ganesh, website developer Hyderabad",
+        description:
+          "Freelance website and web app development for small businesses: fast, mobile-first sites with WhatsApp, Google Maps and SEO built in, designed, built and launched by one developer.",
+        url: HIRE_URL,
+        image: [`${SITE.url}/portrait/hero.webp`, ...WORK.slice(0, 4).map((w) => `${SITE.url}/work/${w.img}.webp`)],
+        logo: `${SITE.url}/brand/mark-night.png`,
+        email: SITE.email,
+        priceRange: "₹₹",
+        currenciesAccepted: "INR",
+        paymentAccepted: "UPI, bank transfer",
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Hyderabad",
+          addressRegion: "Telangana",
+          addressCountry: "IN",
+        },
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: 17.385044,
+          longitude: 78.486671,
+        },
+        areaServed: [
+          { "@type": "City", name: "Hyderabad" },
+          { "@type": "City", name: "Secunderabad" },
+          { "@type": "State", name: "Telangana" },
+          { "@type": "Country", name: "India" },
+        ],
+        availableLanguage: ["English", "Telugu", "Hindi"],
+        founder: { "@id": personId },
+        employee: { "@id": personId },
+        knowsAbout: [
+          "Website design",
+          "Web development",
+          "Mobile-first design",
+          "Search engine optimisation",
+          "Local SEO",
+          "E-commerce",
+          "Web applications",
+          "AI chat assistants",
+          "Next.js",
+        ],
+        serviceType: [
+          "Website design",
+          "Website development",
+          "Web app development",
+          "E-commerce websites",
+          "SEO setup",
+        ],
+        audience: {
+          "@type": "BusinessAudience",
+          audienceType: NICHES.join(", "),
+        },
+        hasOfferCatalog: {
+          "@type": "OfferCatalog",
+          name: "Website and app packages",
+          itemListElement: PACKAGES.map((p) => {
+            const n = hire.showPrices ? priceNumber(hire.prices[p.key]) : null;
+            return {
+              "@type": "Offer",
+              url: `${HIRE_URL}#pricing`,
+              availability: "https://schema.org/InStock",
+              ...(n
+                ? {
+                    priceSpecification: {
+                      "@type": "PriceSpecification",
+                      minPrice: n,
+                      priceCurrency: "INR",
+                    },
+                  }
+                : {}),
+              itemOffered: {
+                "@type": "Service",
+                name: `${p.name} package`,
+                description: `${p.line} For ${p.for.toLowerCase()}. Includes: ${p.items.join("; ")}.`,
+                provider: { "@id": serviceId },
+                areaServed: { "@type": "Country", name: "India" },
+              },
+            };
+          }),
+        },
+        subjectOf: { "@id": `${HIRE_URL}#portfolio` },
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${HIRE_URL}#portfolio`,
+        name: "Live websites built by Shiva Ganesh Talikota",
+        itemListElement: WORK.map((w, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          item: {
+            "@type": "WebSite",
+            name: w.name,
+            url: w.url,
+            description: `${w.kind}. ${w.what}`,
+            image: `${SITE.url}/work/${w.img}.webp`,
+            creator: { "@id": personId },
+          },
+        })),
+      },
+    ],
   };
 
   return (
     <div className="hire">
       <BareMode />
       <JsonLd data={faqLd} />
-      <JsonLd data={serviceLd} />
+      <JsonLd data={graphLd} />
 
       {hire.notice && (
         <div className="bg-[var(--ink)] px-5 py-2.5 text-center text-[13.5px] text-[var(--bg)]">{hire.notice}</div>
@@ -240,9 +276,15 @@ export default async function HirePage() {
             <span className="mono-sm hidden text-[11px] text-[var(--ink-3)] sm:inline">websites &amp; apps</span>
           </a>
           <nav className="flex items-center gap-5 text-[14px]">
-            <a href="#work" className="hidden text-[var(--ink-2)] hover:text-[var(--ink)] md:inline">Work</a>
-            <a href="#pricing" className="hidden text-[var(--ink-2)] hover:text-[var(--ink)] md:inline">Packages</a>
-            <a href="#faq" className="hidden text-[var(--ink-2)] hover:text-[var(--ink)] md:inline">FAQ</a>
+            <a href="#work" className="hidden text-[var(--ink-2)] hover:text-[var(--ink)] md:inline">
+              Work
+            </a>
+            <a href="#pricing" className="hidden text-[var(--ink-2)] hover:text-[var(--ink)] md:inline">
+              Packages
+            </a>
+            <a href="#faq" className="hidden text-[var(--ink-2)] hover:text-[var(--ink)] md:inline">
+              FAQ
+            </a>
             <span className="hidden md:inline-flex">
               <Cta />
             </span>
@@ -254,7 +296,10 @@ export default async function HirePage() {
       </header>
 
       {/* hero */}
-      <section id="top" className="shell grid items-center gap-12 pb-16 pt-14 md:pb-24 md:pt-20 lg:grid-cols-[1.15fr_0.85fr]">
+      <section
+        id="top"
+        className="shell grid items-center gap-12 pb-16 pt-14 md:pb-24 md:pt-20 lg:grid-cols-[1.15fr_0.85fr]"
+      >
         <div>
           {hire.showSlots && (
             <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--rule-strong)] px-3.5 py-1.5 text-[13px] text-[var(--ink-2)]">
@@ -268,15 +313,19 @@ export default async function HirePage() {
             </p>
           )}
           <h1 className="font-[family-name:var(--font-serif)] text-[clamp(42px,7.4vw,84px)] leading-[0.98] tracking-[-0.02em] text-balance">
-            A website that brings in <em className="italic text-[var(--accent)]">customers.</em> Live in weeks, not months.
+            A website that brings in <em className="italic text-[var(--accent)]">customers.</em> Live in weeks, not
+            months.
           </h1>
           <p className="mt-7 max-w-[52ch] text-[18px] leading-relaxed text-[var(--ink-2)] text-pretty">
-            I&apos;m Shiva Ganesh, a developer in Hyderabad. I design, build and launch fast websites and web apps for
-            small businesses, and you deal with me directly from the first call to launch day.
+            I&apos;m Shiva Ganesh Talikota, a freelance web developer in Hyderabad. I design, build and launch fast
+            websites and web apps for small businesses, and you deal with me directly from the first call to launch day.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-4">
             <Cta big>Get a free quote</Cta>
-            <a href="#work" className="px-2 py-3 text-[15px] text-[var(--ink)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:decoration-[var(--ink)]">
+            <a
+              href="#work"
+              className="px-2 py-3 text-[15px] text-[var(--ink)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:decoration-[var(--ink)]"
+            >
               See {live} live sites
             </a>
           </div>
@@ -295,11 +344,24 @@ export default async function HirePage() {
         </div>
         <a href="#work" className="group relative block" aria-label="See live client work">
           <div className="relative aspect-[16/10] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--rule)] shadow-[var(--shadow-lg)]">
-            <Image src="/work/phonerevive.webp" alt="Phone Revive website, built by Shiva Ganesh" fill priority sizes="(min-width:1024px) 40vw, 100vw" className="object-cover object-top" />
+            <Image
+              src="/work/phonerevive.webp"
+              alt="Phone Revive website, built by Shiva Ganesh"
+              fill
+              priority
+              sizes="(min-width:1024px) 40vw, 100vw"
+              className="object-cover object-top"
+            />
           </div>
           <div className="absolute -bottom-6 -left-4 w-[58%] overflow-hidden rounded-[var(--radius-md)] border border-[var(--rule)] shadow-[var(--shadow-lg)] sm:-left-8">
             <div className="relative aspect-[16/9]">
-              <Image src="/work/vipl.webp" alt="VIPL Constructions website, built by Shiva Ganesh" fill sizes="(min-width:1024px) 22vw, 55vw" className="object-cover object-top" />
+              <Image
+                src="/work/vipl.webp"
+                alt="VIPL Constructions website, built by Shiva Ganesh"
+                fill
+                sizes="(min-width:1024px) 22vw, 55vw"
+                className="object-cover object-top"
+              />
             </div>
           </div>
         </a>
@@ -311,7 +373,10 @@ export default async function HirePage() {
           <h2 className={H2}>Sound familiar?</h2>
           <ul className="mt-10 grid gap-4 md:grid-cols-2">
             {PAINS.map((p) => (
-              <li key={p} className="rounded-[var(--radius-md)] border border-[var(--rule)] bg-[var(--bg)] p-6 text-[17px] leading-relaxed">
+              <li
+                key={p}
+                className="rounded-[var(--radius-md)] border border-[var(--rule)] bg-[var(--bg)] p-6 text-[17px] leading-relaxed"
+              >
                 {p}
               </li>
             ))}
@@ -349,7 +414,10 @@ export default async function HirePage() {
           </div>
           <ul className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {WORK.map((w, i) => (
-              <li key={w.name} className="group flex flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--rule)] bg-[var(--bg-raised)]">
+              <li
+                key={w.name}
+                className="group flex flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--rule)] bg-[var(--bg-raised)]"
+              >
                 <div className="relative aspect-[16/9] overflow-hidden border-b border-[var(--rule)]">
                   <Image
                     src={`/work/${w.img}.webp`}
@@ -372,7 +440,15 @@ export default async function HirePage() {
                     className="mt-5 inline-flex items-center gap-1.5 text-[14px] text-[var(--ink)] hover:text-[var(--accent)]"
                   >
                     {w.url.replace(/^https?:\/\/(www\.)?/, "")}
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
+                    <svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      aria-hidden
+                    >
                       <path d="M7 17L17 7M9 7h8v8" />
                     </svg>
                   </a>
@@ -416,7 +492,9 @@ export default async function HirePage() {
                     {price ? (
                       <>
                         <span className="text-[13px] text-[var(--ink-3)]">from </span>
-                        <span className="font-[family-name:var(--font-serif)] text-[30px] text-[var(--ink)]">{price}</span>
+                        <span className="font-[family-name:var(--font-serif)] text-[30px] text-[var(--ink)]">
+                          {price}
+                        </span>
                       </>
                     ) : (
                       <span className="font-medium text-[var(--ink)]">Quote in 24 hours</span>
@@ -458,15 +536,23 @@ export default async function HirePage() {
       <section className="border-t border-[var(--rule)] py-20 md:py-28">
         <div className="shell grid items-center gap-12 md:grid-cols-[0.8fr_1.2fr]">
           <div className="relative mx-auto aspect-[4/5] w-full max-w-[380px] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--rule)]">
-            <Image src="/portrait/hero.webp" alt="Shiva Ganesh Talikota" fill sizes="(min-width:768px) 32vw, 90vw" className="object-cover" />
+            <Image
+              src="/portrait/hero.webp"
+              alt="Shiva Ganesh Talikota"
+              fill
+              sizes="(min-width:768px) 32vw, 90vw"
+              className="object-cover"
+            />
           </div>
           <div>
-            <span className="mono-sm text-[12px] uppercase tracking-wider text-[var(--ink-3)]">Who you&apos;ll work with</span>
+            <span className="mono-sm text-[12px] uppercase tracking-wider text-[var(--ink-3)]">
+              Who you&apos;ll work with
+            </span>
             <h2 className={`${H2} mt-4`}>One person, start to finish.</h2>
             <div className="mt-6 grid max-w-[58ch] gap-4 text-[16.5px] leading-relaxed text-[var(--ink-2)]">
               <p>
-                I&apos;m Shiva Ganesh Talikota. I founded matriXO, an EdTech platform that grew from nothing to over 2,000
-                users, and I&apos;ve built websites for local businesses that are live on their own domains today.
+                I&apos;m Shiva Ganesh Talikota. I founded matriXO, an EdTech platform that grew from nothing to over
+                2,000 users, and I&apos;ve built websites for local businesses that are live on their own domains today.
               </p>
               <p>
                 No account managers, no handoffs to a junior. The person you talk to on the first call is the person
@@ -494,12 +580,20 @@ export default async function HirePage() {
         <div className="shell grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
           <h2 className={H2}>Questions people ask first</h2>
           <div className="divide-y divide-[var(--rule)] border-y border-[var(--rule)]">
-            {FAQ.map(([q, a]) => (
+            {faq.map(([q, a]) => (
               <details key={q} className="group py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-[17px] font-medium">
                   {q}
                   <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-[var(--rule-strong)] transition-transform duration-300 group-open:rotate-45">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden>
+                    <svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.4"
+                      aria-hidden
+                    >
                       <path d="M12 5v14M5 12h14" />
                     </svg>
                   </span>
@@ -521,7 +615,11 @@ export default async function HirePage() {
               short call, then send a written quote.
             </p>
             <ul className="mt-8 grid gap-3 text-[15px]">
-              {["No obligation, no spam", "Your details are only used to reply to you", "Not ready yet? Ask a question anyway"].map((x) => (
+              {[
+                "No obligation, no spam",
+                "Your details are only used to reply to you",
+                "Not ready yet? Ask a question anyway",
+              ].map((x) => (
                 <li key={x} className="flex gap-2.5">
                   <Check />
                   {x}
@@ -550,14 +648,27 @@ export default async function HirePage() {
       </footer>
 
       {/* thumb-reach CTA on phones */}
-      <div id="mcta" className="fixed inset-x-0 bottom-0 z-40 border-t transition-transform duration-300 border-[var(--rule)] bg-[var(--glass)] p-3 pb-[calc(12px+var(--safe-b))] backdrop-blur-xl md:hidden [&.away]:translate-y-full">
+      <div
+        id="mcta"
+        className="fixed inset-x-0 bottom-0 z-40 border-t transition-transform duration-300 border-[var(--rule)] bg-[var(--glass)] p-3 pb-[calc(12px+var(--safe-b))] backdrop-blur-xl md:hidden [&.away]:translate-y-full"
+      >
         <a
           href="#start"
           data-cta
           className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] py-3.5 text-[16px] font-medium text-[var(--accent-ink)]"
         >
           Get a free quote
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden
+          >
             <path d="M4 12h15M13 6l6 6-6 6" />
           </svg>
         </a>
@@ -566,4 +677,3 @@ export default async function HirePage() {
     </div>
   );
 }
-

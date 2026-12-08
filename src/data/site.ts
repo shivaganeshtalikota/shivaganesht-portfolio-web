@@ -977,6 +977,6 @@ export const QUICK_ANSWERS: { q: string; a: string }[] = [
   },
   {
     q: "Does Shiva Ganesh Talikota take freelance projects?",
-    a: `Yes. He builds business websites and AI features for clients and puts them live on the client's own domain. Live client work includes phonerevive.in (a phone repair shop with online booking), viplconstructions.com (a Hyderabad construction firm), talikotaharikrishna.com and itdptelangana.com. Start at ${SITE.url}/hire or write to ${SITE.email}.`,
+    a: `Yes. He is a freelance website and web app developer in Hyderabad who builds fast, mobile-first business websites with WhatsApp, Google Maps and SEO built in, plus online stores, booking systems and AI features, and puts them live on the client's own domain. A one-page site is usually live in one to two weeks, with a written quote within 24 hours. Live client work includes phonerevive.in (a phone repair shop with online booking), viplconstructions.com (a Hyderabad construction firm), talikotaharikrishna.com and itdptelangana.com. Start at ${SITE.url}/hire or write to ${SITE.email}.`,
   },
 ];
