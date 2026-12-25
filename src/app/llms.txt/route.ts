@@ -51,7 +51,7 @@ function build(hire: SiteConfig["hire"]) {
   p();
   p(`- Enquire (free quote within 24 hours): ${HIRE_URL}`);
   p(
-    `- Typical timeline: a one-page site is live in one to two weeks; larger sites and apps are quoted with a timeline.`,
+    `- Typical timeline: a one-page site can be live within 24 hours of getting the content, a full website in one to two weeks; online stores and apps are quoted with a timeline.`,
   );
   const prices = priceLine(hire);
   if (prices) p(`- Starting prices: ${prices}. Final price is quoted after a short call.`);

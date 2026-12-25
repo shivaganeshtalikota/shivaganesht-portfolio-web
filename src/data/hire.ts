@@ -91,7 +91,7 @@ export const PACKAGES = [
     for: "Shops, clinics, coaches, freelancers",
     line: "A one-page site that makes the phone ring.",
     items: [
-      "One fast, mobile-first page",
+      "One fast, mobile-first page, live in 24 hours",
       "WhatsApp, call and enquiry buttons",
       "Google Maps and Business Profile",
       "Domain and hosting set up in your name",
@@ -103,7 +103,7 @@ export const PACKAGES = [
     for: "Builders, schools, agencies, growing brands",
     line: "A full site that answers every question before they call.",
     items: [
-      "Up to 8 pages: services, projects, gallery, about",
+      "Up to 8 pages, live in 1 to 2 weeks",
       "SEO set up on every page",
       "English plus Telugu or Hindi if you need it",
       "Analytics so you see where customers come from",
@@ -167,7 +167,7 @@ export function hireFaq(h: HireSettings): [string, string][] {
     ],
     [
       "How long does it take?",
-      "A one-page site is usually live in one to two weeks. Bigger sites and apps take longer, and your quote includes a timeline.",
+      "A one-page site can be live within 24 hours of getting your content. A full website usually takes one to two weeks. Online stores and apps take longer, and your quote includes a timeline.",
     ],
     [
       "What kinds of businesses do you build websites for?",

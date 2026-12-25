@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     absolute: "Website Developer in Hyderabad for Small Businesses | Shiva Ganesh Talikota",
   },
   description:
-    "Freelance website and web app developer in Hyderabad. Fast, mobile-first business websites with WhatsApp, Google Maps and SEO built in, live in 1 to 2 weeks. Free quote in 24 hours.",
+    "Freelance website and web app developer in Hyderabad. Fast, mobile-first business websites with WhatsApp, Google Maps and SEO built in. One-page sites in 24 hours, full websites in 1 to 2 weeks. Free quote.",
   alternates: { canonical: "/hire" },
   keywords: [
     "website developer Hyderabad",
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Get a website that brings in customers",
     description:
-      "Fast, mobile-first business websites from a Hyderabad developer. Live in weeks. Free quote in 24 hours.",
+      "Fast, mobile-first business websites from a Hyderabad developer. One-page sites in 24 hours. Free quote.",
   },
 };
 
@@ -315,7 +315,7 @@ export default async function HirePage() {
             </p>
           )}
           <h1 className="font-[family-name:var(--font-serif)] text-[clamp(42px,7.4vw,84px)] leading-[0.98] tracking-[-0.02em] text-balance">
-            A website that brings in <em className="italic text-[var(--accent)]">customers.</em> Live in weeks, not
+            A website that brings in <em className="italic text-[var(--accent)]">customers.</em> Live in days, not
             months.
           </h1>
           <p className="mt-7 max-w-[52ch] text-[18px] leading-relaxed text-[var(--ink-2)] text-pretty">
@@ -385,7 +385,7 @@ export default async function HirePage() {
             ))}
           </ul>
           <p className="mt-10 max-w-[60ch] text-[18px] leading-relaxed text-[var(--ink-2)]">
-            Every one of these is fixable, usually in a couple of weeks. Here&apos;s how I work.
+            Every one of these is fixable, often in days. Here&apos;s how I work.
           </p>
         </div>
       </section>
