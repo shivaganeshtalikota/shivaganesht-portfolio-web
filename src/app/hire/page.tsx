@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { BareMode } from "@/components/BareMode";
+import { CallButton, WhatsAppButton } from "@/components/ContactButtons";
 import { CtaTracker } from "@/components/CtaTracker";
 import { HireForm } from "@/components/HireForm";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE } from "@/data/site";
 import { getSiteConfig } from "@/lib/site-config";
-import { HIRE_URL, NICHES, PACKAGES, PAINS, PROMISES, STEPS, WORK, hireFaq, priceNumber } from "@/data/hire";
+import { HIRE_URL, NICHES, PACKAGES, PAINS, PHONE, PROMISES, STEPS, WORK, hireFaq, priceNumber } from "@/data/hire";
 
 /* The one page ads, posts and WhatsApp messages point at. It stands alone:
    no site nav to wander off into, everything a business owner needs to
@@ -164,6 +165,7 @@ export default async function HirePage() {
         image: [`${SITE.url}/portrait/hero.webp`, ...WORK.slice(0, 4).map((w) => `${SITE.url}/work/${w.img}.webp`)],
         logo: `${SITE.url}/brand/mark-night.png`,
         email: SITE.email,
+        ...(PHONE ? { telephone: `+${PHONE}` } : {}),
         priceRange: "₹₹",
         currenciesAccepted: "INR",
         paymentAccepted: "UPI, bank transfer",
@@ -321,6 +323,7 @@ export default async function HirePage() {
             websites and web apps for small businesses, and you deal with me directly from the first call to launch day.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-4">
+            <WhatsAppButton place="hero" />
             <Cta big>Get a free quote</Cta>
             <a
               href="#work"
@@ -456,8 +459,12 @@ export default async function HirePage() {
               </li>
             ))}
           </ul>
-          <div className="mt-12 text-center">
+          <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
             <Cta big>I want one like these</Cta>
+            <WhatsAppButton
+              place="work"
+              message="Hi Shiva, I saw the sites you've built and I'd like one like these for my business."
+            />
           </div>
         </div>
       </section>
@@ -508,8 +515,15 @@ export default async function HirePage() {
                       </li>
                     ))}
                   </ul>
-                  <div className="mt-8">
+                  <div className="mt-8 flex flex-wrap items-center gap-3">
                     <Cta>Get a quote for {p.name}</Cta>
+                    <WhatsAppButton
+                      place={`package-${p.key}`}
+                      className="px-5 py-2.5 text-[14.5px]"
+                      message={`Hi Shiva, I'm interested in the ${p.name} package for my business. Can you send me a free quote?`}
+                    >
+                      WhatsApp
+                    </WhatsAppButton>
                   </div>
                 </li>
               );
@@ -626,6 +640,17 @@ export default async function HirePage() {
                 </li>
               ))}
             </ul>
+            {PHONE && (
+              <div className="mt-10 border-t border-[var(--rule)] pt-8">
+                <p className="mb-4 text-[15px] text-[var(--ink-2)]">
+                  Rather not fill a form? Tap below, the message is already written.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                  <WhatsAppButton place="form" className="px-6 py-3.5 text-[15.5px]" />
+                  <CallButton place="form" className="px-6 py-3.5 text-[15.5px]" />
+                </div>
+              </div>
+            )}
           </div>
           <HireForm email={SITE.email} />
         </div>
@@ -652,26 +677,34 @@ export default async function HirePage() {
         id="mcta"
         className="fixed inset-x-0 bottom-0 z-40 border-t transition-transform duration-300 border-[var(--rule)] bg-[var(--glass)] p-3 pb-[calc(12px+var(--safe-b))] backdrop-blur-xl md:hidden [&.away]:translate-y-full"
       >
-        <a
-          href="#start"
-          data-cta
-          className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] py-3.5 text-[16px] font-medium text-[var(--accent-ink)]"
-        >
-          Get a free quote
-          <svg
-            width="15"
-            height="15"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden
+        <div className="flex gap-2.5">
+          <WhatsAppButton place="sticky" className="flex-1 px-4 py-3.5 text-[16px]">
+            WhatsApp
+          </WhatsAppButton>
+          <CallButton place="sticky" className="w-[54px] shrink-0">
+            <></>
+          </CallButton>
+          <a
+            href="#start"
+            data-cta
+            className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[var(--accent)] px-4 py-3.5 text-[16px] font-medium text-[var(--accent-ink)]"
           >
-            <path d="M4 12h15M13 6l6 6-6 6" />
-          </svg>
-        </a>
+            {PHONE ? "Free quote" : "Get a free quote"}
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden
+            >
+              <path d="M4 12h15M13 6l6 6-6 6" />
+            </svg>
+          </a>
+        </div>
       </div>
       <CtaTracker />
     </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { WhatsAppButton } from "@/components/ContactButtons";
 import { captureSource, getSource, track } from "@/lib/track";
 
 const NEEDS = ["New website", "Redesign", "Online store", "Web app / AI", "Not sure yet"];
@@ -124,6 +125,15 @@ export function HireForm({ email }: { email: string }) {
           I&apos;ll message you on WhatsApp or email within 24 hours to set up a quick call. Have a look at what your
           competitors&apos; sites do well and badly, it makes the call more useful.
         </p>
+        <div className="mt-7">
+          <WhatsAppButton
+            place="form-sent"
+            className="px-6 py-3.5 text-[15.5px]"
+            message={`Hi Shiva, I'm ${name.trim()}${biz.trim() ? ` from ${biz.trim()}` : ""}. I just asked for a quote on your page${need ? ` (${need})` : ""}.`}
+          >
+            Want a faster reply? WhatsApp me
+          </WhatsAppButton>
+        </div>
       </div>
     );
   }

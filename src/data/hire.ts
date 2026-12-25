@@ -3,6 +3,15 @@ import { SITE } from "@/data/site";
 /* Content for the /hire page, shared with llms.txt and the structured
    data so what answer engines read matches what visitors see. */
 
+/* WhatsApp and call number, digits only with country code, e.g. 919876543210.
+   Empty hides every WhatsApp and call button. */
+export const PHONE: string = "918297024365";
+export const PHONE_LABEL = PHONE.replace(/^91(\d{5})(\d{5})$/, "+91 $1 $2");
+
+/* The message is already typed when WhatsApp opens; they only press send. */
+export const WA_DEFAULT = "Hi Shiva, I saw your page and I'd like a free quote for a website for my business.";
+export const waLink = (message: string = WA_DEFAULT) => `https://wa.me/${PHONE}?text=${encodeURIComponent(message)}`;
+
 type HirePrices = { launch: string; business: string; app: string };
 type HireSettings = { showPrices: boolean; prices: HirePrices };
 

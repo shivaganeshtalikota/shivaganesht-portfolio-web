@@ -9,9 +9,12 @@ export function CtaTracker() {
   useEffect(() => {
     captureSource();
     const onClick = (e: MouseEvent) => {
-      const el = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-cta],[data-outbound]");
+      const el = (e.target as HTMLElement | null)?.closest<HTMLElement>(
+        "[data-contact],[data-cta],[data-outbound]",
+      );
       if (!el) return;
-      if (el.dataset.outbound) track("view_work", { site: el.dataset.outbound });
+      if (el.dataset.contact) track("contact_click", { method: el.dataset.contact, place: el.dataset.place });
+      else if (el.dataset.outbound) track("view_work", { site: el.dataset.outbound });
       else track("cta_click", { label: (el.textContent ?? "").trim().slice(0, 40) });
     };
     document.addEventListener("click", onClick);
