@@ -23,9 +23,9 @@ type HireSettings = {
 
 /* The page's own words. Any of them can be replaced from /admin; words
    between *asterisks* in the headline get the accent colour. */
-export const HIRE_HEADLINE = "A website that brings in *customers.* Live in days, not months.";
+export const HIRE_HEADLINE = "Get a website that brings customers to *your WhatsApp.*";
 export const HIRE_INTRO =
-  "I'm Shiva Ganesh Talikota, a freelance web developer in Hyderabad. I design, build and launch fast websites and web apps for small businesses, and you deal with me directly from the first call to launch day.";
+  "I'm Shiva Ganesh, a freelance web developer in Hyderabad. One-page site live in 24 hours, full website in 1 to 2 weeks. You deal with me directly.";
 export const HIRE_BUTTON = "Get a free quote";
 
 export const WORK = [
@@ -146,7 +146,7 @@ export const packagesFor = (h: HireSettings) =>
 export const workFor = (h: HireSettings) => WORK.filter((w) => !h.hiddenWork.includes(w.img));
 
 export const STEPS = [
-  ["Tell me what you need", "Two minutes, using the form below."],
+  ["Tell me what you need", "Your name and number are enough to start."],
   ["Free call and a quote", "A 20-minute call, then a written quote and timeline within 24 hours."],
   ["I build, you watch", "Progress on a live link. Feedback goes straight to me."],
   ["Launch and handover", "Live on your domain, everything handed over, 30 days of free fixes."],

@@ -749,6 +749,7 @@ export const MENU: MenuGroup[] = [
     items: [
       { href: "/projects", label: "Projects", note: "matriXO, automapp, pAIr and more" },
       { href: "/experience", label: "Experience", note: "every role since 2023" },
+      { href: "/hire", label: "Get a website built", note: "for your business, free quote in 24 hours" },
     ],
   },
   {

@@ -10,12 +10,13 @@ export const metadata: Metadata = {
   alternates: { canonical: "/links" },
   title: "Links",
   description:
-    "Every link for Shiva Ganesh Talikota in one place: invite him to speak, work with him, the speaker kit, matriXO, Topmate, LinkedIn, GitHub and Instagram.",
+    "Every link for Shiva Ganesh Talikota in one place: get a website built, invite him to speak, work with him, the speaker kit, matriXO, Topmate, LinkedIn, GitHub and Instagram.",
 };
 
 /* The page for an Instagram bio: one column, big targets, the things people
    actually came for at the top. Links added in /admin go first. */
 const PRIMARY = [
+  { href: "/hire", label: "Get a website for your business", note: "free quote within 24 hours" },
   { href: "/contact?topic=talk", label: "Invite me to speak", note: "events, colleges, meetups" },
   { href: "/work-with-me", label: "Work with me", note: "talks, workshops, brands, roles" },
   { href: "/speaking-kit", label: "Speaker kit", note: "bios, headshots, topics, as a PDF" },

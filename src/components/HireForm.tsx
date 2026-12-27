@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { WhatsAppButton } from "@/components/ContactButtons";
 import { captureSource, getSource, track } from "@/lib/track";
 
@@ -8,25 +8,31 @@ const NEEDS = ["New website", "Redesign", "Online store", "Web app / AI", "Not s
 const BUDGETS = ["Under ₹15k", "₹15k to ₹40k", "₹40k to ₹1L", "₹1L+", "Not sure"];
 
 const FIELD =
-  "w-full rounded-[var(--radius-sm)] border border-[var(--rule-strong)] bg-[var(--bg)] px-4 py-3 text-[16px] text-[var(--ink)] outline-none transition-all duration-200 placeholder:text-[var(--ink-3)] focus:border-[var(--accent)] focus:ring-[3px] focus:ring-[var(--accent-wash)]";
+  "w-full rounded-[var(--radius-sm)] border border-[var(--rule-strong)] bg-[var(--bg)] px-4 py-3 text-[16px] text-[var(--ink)] outline-none transition-colors duration-200 placeholder:text-[var(--ink-3)] focus:border-[var(--ink-2)] aria-[invalid=true]:border-[var(--accent)]";
+const LABEL = "mb-1.5 block text-[14px] text-[var(--ink-2)]";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+type Errors = Partial<Record<"name" | "phone" | "email", string>>;
 
 function Chips({
   label,
   options,
   value,
   onChange,
+  line = false,
 }: {
   label: string;
   options: string[];
   value: string;
   onChange: (v: string) => void;
+  // one swipeable row on phones, so the button below stays within reach
+  line?: boolean;
 }) {
   return (
-    <fieldset>
-      <legend className="mb-2.5 text-[14px] text-[var(--ink-2)]">{label}</legend>
-      <div className="flex flex-wrap gap-2">
+    <fieldset className="min-w-0">
+      <legend className={LABEL}>{label}</legend>
+      <div className={line ? "-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0" : "flex flex-wrap gap-2"}>
         {options.map((o) => {
           const on = value === o;
           return (
@@ -35,7 +41,7 @@ function Chips({
               type="button"
               aria-pressed={on}
               onClick={() => onChange(on ? "" : o)}
-              className={`rounded-full border px-4 py-2 text-[14px] transition-all duration-200 active:scale-[0.97] ${
+              className={`shrink-0 rounded-full border px-3.5 py-2 text-[14px] transition-all duration-200 active:scale-[0.97] ${
                 on
                   ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]"
                   : "border-[var(--rule-strong)] text-[var(--ink)] hover:border-[var(--ink-3)]"
@@ -50,39 +56,65 @@ function Chips({
   );
 }
 
-export function HireForm({ email, whatsapp }: { email: string; whatsapp: boolean }) {
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [mail, setMail] = useState("");
-  const [biz, setBiz] = useState("");
+/* The quote form. Two fields are enough to send it; the rest is optional.
+
+   Name, number and email come first, inside a real <form>, with the plain
+   name/id/autocomplete values that phones and Instagram's own browser look
+   for when they offer to fill in someone's saved details. The boxes aren't
+   controlled by React: whatever is in them when the button is pressed is what
+   gets sent, however it got there.
+
+   `at` tells two forms on one page apart, in ids and in the numbers. */
+export function HireForm({
+  email,
+  whatsapp,
+  at = "top",
+  button = "Get my free quote",
+}: {
+  email: string;
+  whatsapp: boolean;
+  at?: "top" | "end";
+  button?: string;
+}) {
+  const form = useRef<HTMLFormElement>(null);
+  const started = useRef(false);
   const [need, setNeed] = useState("");
   const [budget, setBudget] = useState("");
-  const [message, setMessage] = useState("");
-  const [honey, setHoney] = useState(false);
+  const [errors, setErrors] = useState<Errors>({});
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
-  const [touched, setTouched] = useState(false);
-  const [started, setStarted] = useState(false);
+  const [sent, setSent] = useState({ name: "", business: "" });
+  const id = (k: string) => (at === "top" ? k : `${k}-${at}`);
 
   useEffect(() => captureSource(), []);
 
-  const digits = phone.replace(/\D/g, "");
-  const errors = {
-    name: name.trim().length < 2 ? "Your name, please" : "",
-    phone: digits.length < 10 ? "A 10-digit number, so I can reach you" : "",
-    mail: !EMAIL_RE.test(mail.trim()) ? "A valid email" : "",
-  };
-  const valid = !errors.name && !errors.phone && !errors.mail;
-
   const begin = () => {
-    if (started) return;
-    setStarted(true);
-    track("form_start", { form: "hire" });
+    if (started.current) return;
+    started.current = true;
+    track("form_start", { form: at === "top" ? "hire" : `hire-${at}` });
   };
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    setTouched(true);
-    if (!valid || state === "sending") return;
+    if (!form.current || state === "sending") return;
+    begin();
+    const fd = new FormData(form.current);
+    const v = (k: string) => String(fd.get(k) ?? "").trim();
+    const name = v("name");
+    const phone = v("phone");
+    const mail = v("email");
+
+    const found: Errors = {};
+    if (name.length < 2) found.name = "Your name, please";
+    if (phone.replace(/\D/g, "").length < 10) found.phone = "Your full number, so I can reach you";
+    if (mail && !EMAIL_RE.test(mail)) found.email = "Check this email, or leave it empty";
+    setErrors(found);
+    const first = (["name", "phone", "email"] as const).find((k) => found[k]);
+    if (first) {
+      form.current.querySelector<HTMLInputElement>(`[name=${first}]`)?.focus();
+      track("form_error", { form: "hire", field: first });
+      return;
+    }
+
     setState("sending");
     try {
       const res = await fetch("/api/contact", {
@@ -90,14 +122,14 @@ export function HireForm({ email, whatsapp }: { email: string; whatsapp: boolean
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           topic: "Hire: website / app",
-          name: name.trim(),
-          email: mail.trim(),
-          phone: phone.trim(),
-          organisation: biz.trim(),
+          name,
+          email: mail,
+          phone,
+          organisation: v("organization"),
           need,
           budget,
-          message: message.trim(),
-          botcheck: honey,
+          message: v("message"),
+          botcheck: fd.get("botcheck") === "on",
           source: getSource(),
           page: window.location.pathname + window.location.search,
         }),
@@ -105,6 +137,7 @@ export function HireForm({ email, whatsapp }: { email: string; whatsapp: boolean
       });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean };
       if (!res.ok || !data.ok) throw new Error("rejected");
+      setSent({ name, business: v("organization") });
       setState("sent");
       track("generate_lead", { form: "hire", need: need || "unspecified", budget: budget || "unspecified" });
     } catch {
@@ -114,119 +147,136 @@ export function HireForm({ email, whatsapp }: { email: string; whatsapp: boolean
 
   if (state === "sent") {
     return (
-      <div className="surface p-8 text-center md:p-12" role="status">
+      <div data-hire-form className="surface p-8 text-center md:p-10" role="status">
         <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[var(--accent)] text-[var(--accent-ink)]">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M5 12.5l4.5 4.5L19 7.5" />
           </svg>
         </div>
-        <h3 className="t-3 mt-6 text-[26px] leading-tight">Got it, {name.trim().split(" ")[0]}.</h3>
+        <h3 className="t-3 mt-6 text-[26px] leading-tight">Got it, {sent.name.split(" ")[0]}.</h3>
         <p className="mx-auto mt-3 max-w-[40ch] text-[16px] leading-relaxed text-[var(--ink-2)]">
-          I&apos;ll message you on WhatsApp or email within 24 hours to set up a quick call. Have a look at what your
-          competitors&apos; sites do well and badly, it makes the call more useful.
+          I&apos;ll message you on WhatsApp within 24 hours to set up a quick call, then send a written quote.
         </p>
-        <div className="mt-7" hidden={!whatsapp}>
-          <WhatsAppButton
-            place="form-sent"
-            className="px-6 py-3.5 text-[15.5px]"
-            message={`Hi Shiva, I'm ${name.trim()}${biz.trim() ? ` from ${biz.trim()}` : ""}. I just asked for a quote on your page${need ? ` (${need})` : ""}.`}
-          >
-            Want a faster reply? WhatsApp me
-          </WhatsAppButton>
-        </div>
+        {whatsapp && (
+          <div className="mt-7">
+            <WhatsAppButton
+              place="form-sent"
+              className="px-6 py-3.5 text-[15.5px]"
+              message={`Hi Shiva, I'm ${sent.name}${sent.business ? ` from ${sent.business}` : ""}. I just asked for a quote on your page${need ? ` (${need})` : ""}.`}
+            >
+              Want a faster reply? WhatsApp me
+            </WhatsAppButton>
+          </div>
+        )}
       </div>
     );
   }
 
-  const err = (k: keyof typeof errors) =>
-    touched && errors[k] ? <span className="mt-1.5 block text-[13px] text-[var(--accent)]">{errors[k]}</span> : null;
+  const field = (k: keyof Errors) => ({
+    id: id(k),
+    name: k,
+    "aria-invalid": Boolean(errors[k]),
+    "aria-describedby": errors[k] ? `${id(k)}-error` : undefined,
+    onInput: () => errors[k] && setErrors((x) => ({ ...x, [k]: undefined })),
+  });
+  const err = (k: keyof Errors) =>
+    errors[k] ? (
+      <span id={`${id(k)}-error`} className="mt-1.5 block text-[13px] text-[var(--accent)]">
+        {errors[k]}
+      </span>
+    ) : null;
 
   return (
-    <form onSubmit={submit} onFocus={begin} noValidate className="surface grid gap-6 p-6 md:p-10">
-      <Chips label="What do you need?" options={NEEDS} value={need} onChange={setNeed} />
-
-      <div className="grid gap-5 sm:grid-cols-2">
-        <label className="block">
-          <span className="mb-2 block text-[14px] text-[var(--ink-2)]">Your name</span>
-          <input className={FIELD} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required />
+    <form
+      ref={form}
+      data-hire-form
+      onSubmit={submit}
+      onFocus={begin}
+      noValidate
+      autoComplete="on"
+      method="post"
+      action="/api/contact"
+      className="surface grid gap-3.5 p-4 sm:gap-4 sm:p-7"
+    >
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor={id("name")} className={LABEL}>
+            Your name
+          </label>
+          <input {...field("name")} className={FIELD} type="text" autoComplete="name" autoCapitalize="words" required />
           {err("name")}
-        </label>
-        <label className="block">
-          <span className="mb-2 block text-[14px] text-[var(--ink-2)]">WhatsApp number</span>
+        </div>
+        <div>
+          <label htmlFor={id("phone")} className={LABEL}>
+            WhatsApp number
+          </label>
           <input
+            {...field("phone")}
             className={FIELD}
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
             type="tel"
             inputMode="tel"
             autoComplete="tel"
-            placeholder="+91"
+            placeholder="10-digit mobile number"
             required
           />
           {err("phone")}
-        </label>
-        <label className="block">
-          <span className="mb-2 block text-[14px] text-[var(--ink-2)]">Email</span>
-          <input
-            className={FIELD}
-            value={mail}
-            onChange={(e) => setMail(e.target.value)}
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            required
-          />
-          {err("mail")}
-        </label>
-        <label className="block">
-          <span className="mb-2 block text-[14px] text-[var(--ink-2)]">
-            Business name <span className="text-[var(--ink-3)]">(optional)</span>
-          </span>
-          <input className={FIELD} value={biz} onChange={(e) => setBiz(e.target.value)} autoComplete="organization" />
-        </label>
+        </div>
       </div>
 
-      <Chips label="Rough budget" options={BUDGETS} value={budget} onChange={setBudget} />
+      <Chips label="What do you need?" options={NEEDS} value={need} onChange={setNeed} line />
 
-      <label className="block">
-        <span className="mb-2 block text-[14px] text-[var(--ink-2)]">
-          Anything else? <span className="text-[var(--ink-3)]">(optional)</span>
-        </span>
-        <textarea
-          className={`${FIELD} min-h-[110px] resize-y`}
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          placeholder="Your current site if you have one, what you sell, when you'd like it live."
-        />
-      </label>
+      <details className="group">
+        <summary className="flex cursor-pointer list-none items-center gap-2 py-1 text-[14px] text-[var(--ink-2)] hover:text-[var(--ink)]">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden className="transition-transform duration-300 group-open:rotate-45">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Add email, business or budget <span className="text-[var(--ink-3)]">(optional)</span>
+        </summary>
+        <div className="mt-4 grid gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor={id("email")} className={LABEL}>
+                Email
+              </label>
+              <input {...field("email")} className={FIELD} type="email" inputMode="email" autoComplete="email" />
+              {err("email")}
+            </div>
+            <div>
+              <label htmlFor={id("organization")} className={LABEL}>
+                Business name
+              </label>
+              <input id={id("organization")} name="organization" className={FIELD} type="text" autoComplete="organization" />
+            </div>
+          </div>
+          <Chips label="Rough budget" options={BUDGETS} value={budget} onChange={setBudget} />
+          <div>
+            <label htmlFor={id("message")} className={LABEL}>
+              Anything else?
+            </label>
+            <textarea
+              id={id("message")}
+              name="message"
+              className={`${FIELD} min-h-[96px] resize-y`}
+              placeholder="Your current site if you have one, what you sell, when you'd like it live."
+            />
+          </div>
+        </div>
+      </details>
 
-      <input
-        type="checkbox"
-        tabIndex={-1}
-        autoComplete="off"
-        aria-hidden
-        className="hidden"
-        checked={honey}
-        onChange={(e) => setHoney(e.target.checked)}
-      />
+      <input type="checkbox" name="botcheck" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <button
-          type="submit"
-          disabled={state === "sending"}
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-8 py-4 text-[16px] font-medium text-[var(--accent-ink)] transition-all duration-200 hover:opacity-90 active:scale-[0.98] disabled:opacity-60"
-        >
-          {state === "sending" ? "Sending…" : "Get my free quote"}
-          {state !== "sending" && (
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M4 12h15M13 6l6 6-6 6" />
-            </svg>
-          )}
-        </button>
-        <p className="text-[13.5px] leading-relaxed text-[var(--ink-3)]">
-          Free, no obligation. Reply within 24 hours.
-        </p>
-      </div>
+      <button
+        type="submit"
+        disabled={state === "sending"}
+        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-8 py-4 text-[16.5px] font-medium text-[var(--accent-ink)] transition-all duration-200 hover:opacity-90 active:scale-[0.98] disabled:opacity-60"
+      >
+        {state === "sending" ? "Sending…" : button}
+        {state !== "sending" && (
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M4 12h15M13 6l6 6-6 6" />
+          </svg>
+        )}
+      </button>
 
       {state === "error" && (
         <p className="rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--accent-wash)] p-4 text-[14.5px] text-[var(--ink)]" role="alert">
@@ -237,6 +287,18 @@ export function HireForm({ email, whatsapp }: { email: string; whatsapp: boolean
           .
         </p>
       )}
+
+      {whatsapp && (
+        <WhatsAppButton
+          place={at === "top" ? "form" : `form-${at}`}
+          className="w-full px-6 py-3.5 text-[15.5px]"
+        >
+          Or ask me on WhatsApp
+        </WhatsAppButton>
+      )}
+      <p className="text-center text-[13px] leading-relaxed text-[var(--ink-3)]">
+        Free, no obligation, no spam. Your number is only used to reply to you.
+      </p>
     </form>
   );
 }

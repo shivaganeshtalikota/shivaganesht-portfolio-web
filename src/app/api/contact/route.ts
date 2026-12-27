@@ -72,7 +72,7 @@ async function viaResend(d: Lead) {
     body: JSON.stringify({
       from: process.env.RESEND_FROM || "Portfolio <onboarding@resend.dev>",
       to: [process.env.RESEND_TO || SITE.email],
-      reply_to: d.email,
+      ...(d.email ? { reply_to: d.email } : {}),
       subject: `${d.topic} from ${d.name}`,
       html,
       text: `${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\n${d.message}`,
@@ -82,16 +82,39 @@ async function viaResend(d: Lead) {
   return res.ok;
 }
 
+const page = (ok: boolean, status: number) =>
+  new Response(
+    `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${ok ? "Got it" : "Not sent"}</title><body style="font:17px/1.6 system-ui,sans-serif;max-width:34em;margin:18vh auto;padding:0 24px;color-scheme:light dark"><h1 style="font-size:28px">${
+      ok ? "Got it, thank you." : "That didn't go through."
+    }</h1><p>${
+      ok
+        ? "I'll message you within 24 hours to set up a quick call, then send a written quote."
+        : `Please go back and check your name and number, or email me at <a href="mailto:${SITE.email}">${SITE.email}</a>.`
+    }</p><p><a href="/hire">Back to the page</a></p></body></html>`,
+    { status, headers: { "Content-Type": "text/html; charset=utf-8" } },
+  );
+
 export async function POST(req: Request) {
+  // A tap on "send" before the page's script has loaded arrives as an
+  // ordinary form post. It counts the same, and gets a small page back.
+  const plain = /form/.test(req.headers.get("content-type") ?? "");
+  const answer = (ok: boolean, status: number, error?: string) =>
+    plain ? page(ok, status) : Response.json(ok ? { ok } : { ok, error }, { status });
+
   let body: Payload;
   try {
-    body = (await req.json()) as Payload;
+    if (plain) {
+      const f = Object.fromEntries((await req.formData()).entries()) as Record<string, string>;
+      body = { ...f, topic: "Hire: website / app", organisation: f.organization, botcheck: f.botcheck === "on", page: "/hire" };
+    } else {
+      body = (await req.json()) as Payload;
+    }
   } catch {
-    return Response.json({ ok: false, error: "bad-json" }, { status: 400 });
+    return answer(false, 400, "bad-json");
   }
 
   // bots tick the invisible box; tell them it worked and drop it
-  if (body.botcheck) return Response.json({ ok: true });
+  if (body.botcheck) return answer(true, 200);
 
   const d = {
     topic: clip(body.topic, 60) || "A message",
@@ -105,18 +128,20 @@ export async function POST(req: Request) {
     budget: clip(body.budget, 40),
     source: clip(body.source, 300),
   };
-  // the hire form asks for a phone number instead of a long message
-  const reachable = d.message.length >= 10 || d.phone.replace(/\D/g, "").length >= 10;
-  if (d.name.length < 2 || !EMAIL_RE.test(d.email) || !reachable) {
-    return Response.json({ ok: false, error: "invalid" }, { status: 422 });
+  // Someone has to be reachable: by phone, or by email with something to say.
+  // The hire form asks only for a number; a given email still has to be real.
+  const phoneOk = d.phone.replace(/\D/g, "").length >= 10;
+  const emailOk = EMAIL_RE.test(d.email);
+  if (d.name.length < 2 || (d.email ? !emailOk : !phoneOk) || (!phoneOk && d.message.length < 10)) {
+    return answer(false, 422, "invalid");
   }
 
   for (const send of [viaAppsScript, viaResend]) {
     try {
-      if (await send(d)) return Response.json({ ok: true });
+      if (await send(d)) return answer(true, 200);
     } catch {
       // timed out or failed: try the next provider
     }
   }
-  return Response.json({ ok: false, error: "undelivered" }, { status: 502 });
+  return answer(false, 502, "undelivered");
 }

@@ -182,7 +182,10 @@ export default async function HomePage() {
         </Reveal>
         <Reveal delay={0.18}>
           <div className="mt-10 flex flex-wrap gap-3">
-            <Button href="/work-with-me">Work with me</Button>
+            <Button href="/hire">Get a website built</Button>
+            <Button href="/work-with-me" variant="outline">
+              Work with me
+            </Button>
             <Button href="/contact?topic=talk" variant="outline">
               Invite me to speak
             </Button>

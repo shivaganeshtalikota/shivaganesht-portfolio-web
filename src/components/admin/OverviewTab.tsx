@@ -92,6 +92,7 @@ export function OverviewTab({
         {s && (
           <>
             <VisitorChart stats={s} />
+            <Funnel stats={s} leads={leads ? requests.now : null} />
             <section className="grid gap-6 md:grid-cols-2">
               <Bars title="Where visitors came from" unit="visitor" rows={s.sources.map(([k, n]) => [sourceName(k), n])} />
               <Bars title="Pages they opened" unit="view" rows={s.pages.map(([k, n]) => [pageName(k), n])} />
@@ -164,6 +165,35 @@ function Tile({
           <span className="mt-2 text-[12.5px] text-[var(--ink-3)]">{note}</span>
         ))}
     </div>
+  );
+}
+
+/* Where /hire loses people, in the order things happen. */
+function Funnel({ stats, leads }: { stats: Stats; leads: number | null }) {
+  const opened = stats.pages.find(([p]) => p === "/hire")?.[1] ?? 0;
+  const steps: [string, number | null, string][] = [
+    ["Opened /hire", opened, "page views"],
+    ["Started the quote form", stats.now.form, "tapped into a box"],
+    ["Tapped WhatsApp or call", stats.now.whatsapp + stats.now.call, "these don't show up as leads"],
+    ["Sent you a request", leads, "all leads in this period"],
+  ];
+  return (
+    <Card title="From visit to lead" note="If many people open the page and few start the form, the ad is reaching the wrong people or the first screen isn't convincing them.">
+      <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {steps.map(([label, n, note]) => (
+          <li key={label} className="rounded-[var(--radius-sm)] border border-[var(--rule)] p-3.5">
+            <span className="block text-[13.5px] text-[var(--ink-2)]">{label}</span>
+            <span className="mt-1.5 flex items-baseline gap-2">
+              <strong className="text-[24px] font-semibold leading-none tabular-nums">{n === null ? "…" : n.toLocaleString("en-IN")}</strong>
+              {opened > 0 && n !== null && label !== "Opened /hire" && (
+                <span className="text-[13px] text-[var(--ink-3)]">{Math.round((n / opened) * 100)}% of opens</span>
+              )}
+            </span>
+            <span className="mt-1.5 block text-[12.5px] text-[var(--ink-3)]">{note}</span>
+          </li>
+        ))}
+      </ol>
+    </Card>
   );
 }
 

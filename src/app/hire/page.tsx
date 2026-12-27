@@ -303,7 +303,7 @@ export default async function HirePage() {
       )}
 
       <header className="sticky top-0 z-40 border-b border-[var(--rule)] bg-[var(--glass)] backdrop-blur-xl">
-        <div className="shell flex h-16 items-center justify-between gap-4">
+        <div className="shell flex h-14 items-center justify-between gap-4 md:h-16">
           <a href="#top" className="flex items-baseline gap-2">
             <span className="font-[family-name:var(--font-serif)] text-[22px] leading-none">Shiva Ganesh</span>
             <span className="mono-sm hidden text-[11px] text-[var(--ink-3)] sm:inline">websites &amp; apps</span>
@@ -321,47 +321,35 @@ export default async function HirePage() {
             <span className="hidden md:inline-flex">
               <Cta>{button}</Cta>
             </span>
-            <a href="#work" className="text-[14px] text-[var(--ink-2)] md:hidden">
-              Live work
+            <a href="#work" className="py-2 text-[14px] text-[var(--ink-2)] underline decoration-[var(--rule-strong)] underline-offset-4 md:hidden">
+              See {live} live sites
             </a>
           </nav>
         </div>
       </header>
 
-      {/* hero */}
+      {/* hero: what it is, and the form, on the first screen */}
       <section
         id="top"
-        className="shell grid items-center gap-12 pb-16 pt-14 md:pb-24 md:pt-20 lg:grid-cols-[1.15fr_0.85fr]"
+        data-section="hero"
+        className="shell grid items-center gap-x-14 gap-y-5 pb-14 pt-5 md:gap-y-8 md:pb-20 md:pt-14 lg:grid-cols-[1.1fr_0.9fr]"
       >
         <div>
-          {hire.showSlots && (
-            <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--rule-strong)] px-3.5 py-1.5 text-[13px] text-[var(--ink-2)]">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-60" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent)]" />
-              </span>
-              {hire.slotsOpen > 0
-                ? `${hire.slotsOpen} project ${hire.slotsOpen === 1 ? "slot" : "slots"} open this month`
-                : "Booked this month, taking enquiries for next month"}
-            </p>
-          )}
-          <h1 className="font-[family-name:var(--font-serif)] text-[clamp(42px,7.4vw,84px)] leading-[0.98] tracking-[-0.02em] text-balance">
+          <h1 className="font-[family-name:var(--font-serif)] text-[clamp(36px,6.4vw,76px)] leading-[1] tracking-[-0.02em] text-balance">
             <Headline text={hire.headline || HIRE_HEADLINE} />
           </h1>
-          <p className="mt-7 max-w-[52ch] text-[18px] leading-relaxed text-[var(--ink-2)] text-pretty">
+          <p className="mt-3 max-w-[48ch] text-[16px] leading-relaxed text-[var(--ink-2)] text-pretty md:mt-6 md:text-[18px]">
             {hire.intro || HIRE_INTRO}
           </p>
-          <div className="mt-9 flex flex-wrap items-center gap-4">
-            {contact && <WhatsAppButton place="hero" />}
-            <Cta big>{button}</Cta>
+          {live > 0 && (
             <a
               href="#work"
-              className="px-2 py-3 text-[15px] text-[var(--ink)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:decoration-[var(--ink)]"
+              className="mt-6 hidden py-1 text-[15px] text-[var(--ink)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:decoration-[var(--ink)] md:inline-block"
             >
-              See {live} live sites
+              See {live} live {live === 1 ? "site" : "sites"} I built
             </a>
-          </div>
-          <ul className="mt-10 grid max-w-[560px] grid-cols-3 gap-4 border-t border-[var(--rule)] pt-6">
+          )}
+          <ul className="mt-10 hidden max-w-[560px] grid-cols-3 gap-4 border-t border-[var(--rule)] pt-6 lg:grid">
             {[
               [`${live}`, "sites live on real domains"],
               ["24h", "to a written quote"],
@@ -374,73 +362,24 @@ export default async function HirePage() {
             ))}
           </ul>
         </div>
-        {work[0] && (
-          <a href="#work" className="group relative block" aria-label="See live client work">
-            <div className="relative aspect-[16/10] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--rule)] shadow-[var(--shadow-lg)]">
-              <Image
-                src={`/work/${work[0].img}.webp`}
-                alt={`${work[0].name} website, built by Shiva Ganesh`}
-                fill
-                priority
-                sizes="(min-width:1024px) 40vw, 100vw"
-                className="object-cover object-top"
-              />
-            </div>
-            {work[1] && (
-              <div className="absolute -bottom-6 -left-4 w-[58%] overflow-hidden rounded-[var(--radius-md)] border border-[var(--rule)] shadow-[var(--shadow-lg)] sm:-left-8">
-                <div className="relative aspect-[16/9]">
-                  <Image
-                    src={`/work/${work[1].img}.webp`}
-                    alt={`${work[1].name} website, built by Shiva Ganesh`}
-                    fill
-                    sizes="(min-width:1024px) 22vw, 55vw"
-                    className="object-cover object-top"
-                  />
-                </div>
-              </div>
+        <div id="start" className="scroll-mt-20">
+          <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h2 className="text-[18px] font-medium">Get your free quote</h2>
+            {hire.showSlots && (
+              <p className="inline-flex items-center gap-2 text-[13px] text-[var(--ink-2)]">
+                <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
+                {hire.slotsOpen > 0
+                  ? `${hire.slotsOpen} ${hire.slotsOpen === 1 ? "slot" : "slots"} open this month`
+                  : "Booked this month, taking enquiries for next month"}
+              </p>
             )}
-          </a>
-        )}
-      </section>
-
-      {/* pain */}
-      <section className="border-y border-[var(--rule)] bg-[var(--bg-sunken)] py-16 md:py-24">
-        <div className="shell">
-          <h2 className={H2}>Sound familiar?</h2>
-          <ul className="mt-10 grid gap-4 md:grid-cols-2">
-            {PAINS.map((p) => (
-              <li
-                key={p}
-                className="rounded-[var(--radius-md)] border border-[var(--rule)] bg-[var(--bg)] p-6 text-[17px] leading-relaxed"
-              >
-                {p}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-10 max-w-[60ch] text-[18px] leading-relaxed text-[var(--ink-2)]">
-            Every one of these is fixable, often in days. Here&apos;s how I work.
-          </p>
+          </div>
+          <HireForm email={SITE.email} whatsapp={contact} button={hire.button || undefined} />
         </div>
       </section>
 
-      {/* promises */}
-      <section className="shell py-20 md:py-28">
-        <h2 className={`${H2} max-w-[20ch]`}>What you get when you work with me</h2>
-        <ul className="mt-12 grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
-          {PROMISES.map(([t, d]) => (
-            <li key={t} className="flex gap-3">
-              <Check />
-              <div>
-                <h3 className="text-[17px] font-medium leading-snug">{t}</h3>
-                <p className="mt-1.5 text-[15px] leading-relaxed text-[var(--ink-2)]">{d}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
-
       {/* work */}
-      <section id="work" className="scroll-mt-20 border-t border-[var(--rule)] py-20 md:py-28">
+      <section id="work" data-section="work" className="scroll-mt-14 border-t border-[var(--rule)] py-14 md:py-24">
         <div className="shell">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <h2 className={`${H2} max-w-[18ch]`}>Live right now, on real domains</h2>
@@ -448,20 +387,20 @@ export default async function HirePage() {
               Not mockups. Each one is a business or product running today. Open any of them on your phone.
             </p>
           </div>
-          <ul className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <ul className="-mx-5 mt-8 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-3 md:mx-0 md:mt-12 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:p-0 lg:grid-cols-3">
             {work.map((w, i) => (
               <li
                 key={w.name}
-                className="group flex flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--rule)] bg-[var(--bg-raised)]"
+                className="group flex w-[84%] shrink-0 snap-start flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--rule)] bg-[var(--bg-raised)] md:w-auto"
               >
                 <div className="relative aspect-[16/9] overflow-hidden border-b border-[var(--rule)]">
                   <Image
                     src={`/work/${w.img}.webp`}
                     alt={`${w.name} website`}
                     fill
-                    sizes="(min-width:1024px) 33vw, (min-width:768px) 50vw, 100vw"
+                    sizes="(min-width:1024px) 33vw, (min-width:768px) 50vw, 84vw"
                     className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
-                    loading={i < 3 ? "eager" : "lazy"}
+                    loading={i < 2 ? "eager" : "lazy"}
                   />
                 </div>
                 <div className="flex flex-1 flex-col p-6">
@@ -504,8 +443,44 @@ export default async function HirePage() {
         </div>
       </section>
 
+      {/* pain */}
+      <section data-section="pains" className="border-y border-[var(--rule)] bg-[var(--bg-sunken)] py-14 md:py-24">
+        <div className="shell">
+          <h2 className={H2}>Sound familiar?</h2>
+          <ul className="mt-10 grid gap-4 md:grid-cols-2">
+            {PAINS.map((p) => (
+              <li
+                key={p}
+                className="rounded-[var(--radius-md)] border border-[var(--rule)] bg-[var(--bg)] p-6 text-[17px] leading-relaxed"
+              >
+                {p}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-10 max-w-[60ch] text-[18px] leading-relaxed text-[var(--ink-2)]">
+            Every one of these is fixable, often in days. Here&apos;s how I work.
+          </p>
+        </div>
+      </section>
+
+      {/* promises */}
+      <section data-section="promises" className="shell py-14 md:py-28">
+        <h2 className={`${H2} max-w-[20ch]`}>What you get when you work with me</h2>
+        <ul className="mt-12 grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
+          {PROMISES.map(([t, d]) => (
+            <li key={t} className="flex gap-3">
+              <Check />
+              <div>
+                <h3 className="text-[17px] font-medium leading-snug">{t}</h3>
+                <p className="mt-1.5 text-[15px] leading-relaxed text-[var(--ink-2)]">{d}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       {/* packages */}
-      <section id="pricing" className="scroll-mt-20 border-t border-[var(--rule)] bg-[var(--bg-sunken)] py-20 md:py-28">
+      <section id="pricing" data-section="packages" className="scroll-mt-20 border-t border-[var(--rule)] bg-[var(--bg-sunken)] py-20 md:py-28">
         <div className="shell">
           <h2 className={`${H2} max-w-[20ch]`}>Pick a starting point</h2>
           <p className="mt-5 max-w-[56ch] text-[16.5px] leading-relaxed text-[var(--ink-2)]">
@@ -570,7 +545,7 @@ export default async function HirePage() {
       </section>
 
       {/* process */}
-      <section className="shell py-20 md:py-28">
+      <section data-section="process" className="shell py-14 md:py-28">
         <h2 className={`${H2} max-w-[20ch]`}>From hello to live, in four steps</h2>
         <ol className="mt-12 grid gap-6 md:grid-cols-4">
           {STEPS.map(([t, d], i) => (
@@ -627,7 +602,7 @@ export default async function HirePage() {
       </section>
 
       {/* faq */}
-      <section id="faq" className="scroll-mt-20 border-t border-[var(--rule)] bg-[var(--bg-sunken)] py-20 md:py-28">
+      <section id="faq" data-section="faq" className="scroll-mt-20 border-t border-[var(--rule)] bg-[var(--bg-sunken)] py-20 md:py-28">
         <div className="shell grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
           <h2 className={H2}>Questions people ask first</h2>
           <div className="divide-y divide-[var(--rule)] border-y border-[var(--rule)]">
@@ -656,14 +631,14 @@ export default async function HirePage() {
         </div>
       </section>
 
-      {/* form */}
-      <section id="start" className="scroll-mt-16 py-20 md:py-28">
-        <div className="shell grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+      {/* the same form again, for people who read to the end */}
+      <section id="quote" data-section="end" className="scroll-mt-16 py-16 md:py-28">
+        <div className="shell grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
             <h2 className={H2}>Get your free quote</h2>
             <p className="mt-5 max-w-[42ch] text-[17px] leading-relaxed text-[var(--ink-2)]">
-              Tell me a little about your business. I&apos;ll reply on WhatsApp or email within 24 hours to set up a
-              short call, then send a written quote.
+              Your name and number are enough. I&apos;ll message you within 24 hours to set up a short call, then send a
+              written quote.
             </p>
             <ul className="mt-8 grid gap-3 text-[15px]">
               {[
@@ -678,18 +653,12 @@ export default async function HirePage() {
               ))}
             </ul>
             {contact && (
-              <div className="mt-10 border-t border-[var(--rule)] pt-8">
-                <p className="mb-4 text-[15px] text-[var(--ink-2)]">
-                  Rather not fill a form? Tap below, the message is already written.
-                </p>
-                <div className="flex flex-wrap gap-3">
-                  <WhatsAppButton place="form" className="px-6 py-3.5 text-[15.5px]" />
-                  <CallButton place="form" className="px-6 py-3.5 text-[15.5px]" />
-                </div>
+              <div className="mt-8">
+                <CallButton place="form" className="px-6 py-3.5 text-[15.5px]" />
               </div>
             )}
           </div>
-          <HireForm email={SITE.email} whatsapp={contact} />
+          <HireForm email={SITE.email} whatsapp={contact} at="end" button={hire.button || undefined} />
         </div>
       </section>
 
@@ -709,10 +678,10 @@ export default async function HirePage() {
         </div>
       </footer>
 
-      {/* thumb-reach CTA on phones */}
+      {/* thumb-reach buttons on phones, out of the way while a form is on screen */}
       <div
         id="mcta"
-        className="fixed inset-x-0 bottom-0 z-40 border-t transition-transform duration-300 border-[var(--rule)] bg-[var(--glass)] p-3 pb-[calc(12px+var(--safe-b))] backdrop-blur-xl md:hidden [&.away]:translate-y-full"
+        className="away fixed inset-x-0 bottom-0 z-40 border-t transition-transform duration-300 border-[var(--rule)] bg-[var(--glass)] p-3 pb-[calc(12px+var(--safe-b))] backdrop-blur-xl md:hidden [&.away]:translate-y-full"
       >
         <div className="flex gap-2.5">
           {contact && (
