@@ -4,6 +4,7 @@ import { AdminLogin } from "@/components/admin/AdminLogin";
 import { BareMode } from "@/components/BareMode";
 import { PROJECTS, SITE } from "@/data/site";
 import { adminConfigured, isAdmin } from "@/lib/admin-auth";
+import { readState } from "@/lib/admin-state";
 
 export const dynamic = "force-dynamic";
 
@@ -13,13 +14,16 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminPage() {
-  const ok = await isAdmin();
+  const configured = adminConfigured();
+  const ok = configured && (await isAdmin());
+  const hasAuthenticator = Boolean(configured && (await readState())?.totp);
   return (
     <>
       <BareMode />
       {ok ? (
         <AdminApp
           siteUrl={SITE.url}
+          hasAuthenticator={hasAuthenticator}
           projects={PROJECTS.map((p) => ({
             slug: p.slug,
             name: p.name,
@@ -29,7 +33,7 @@ export default async function AdminPage() {
           }))}
         />
       ) : (
-        <AdminLogin configured={adminConfigured()} />
+        <AdminLogin configured={configured} hasAuthenticator={hasAuthenticator} email={SITE.email} />
       )}
     </>
   );

@@ -3,6 +3,8 @@
  *  - Contact / hire form  -> email to my inbox + a row in the "Leads" tab
  *  - Admin panel (/admin) -> read and update leads, and the site config
  *    (which projects show, booking slots, prices) stored in the "Config" tab
+ *  - Admin sign-in -> keeps the sealed auth state, counts attempts, and mails
+ *    the forgot-PIN code. Only ever to TO, never to an address in the request.
  *
  * Only the site's server talks to this script, always with SECRET.
  * The one exception is GET ?action=config, which returns public display
@@ -45,6 +47,10 @@ function doPost(e) {
       case "updateLead": return json_(updateLead_(d));
       case "getConfig": return json_({ ok: true, config: getConfig_() });
       case "setConfig": return json_(setConfig_(d.config));
+      case "authGet": return json_(authGet_());
+      case "authBegin": return json_(authBegin_(d));
+      case "authSave": return json_(authSave_(d));
+      case "notify": return json_(notify_(d));
       case "ping": return json_({ ok: true, at: new Date().toISOString() });
       default: return json_({ ok: false, error: "unknown-action" });
     }
@@ -192,6 +198,81 @@ function configCell_() {
     sh.getRange("A1:B1").setValues([["config (JSON, edited from /admin)", "updated"]]).setFontWeight("bold");
   }
   return sh.getRange("A2");
+}
+
+/* -- admin sign-in ------------------------------------------------ */
+
+// The site encrypts the state before it gets here, so this script (and anyone
+// who can open it) only ever holds an opaque string plus a revision number.
+
+function authRead_(props) {
+  return {
+    state: props.getProperty("ADMIN_STATE") || "",
+    rev: Number(props.getProperty("ADMIN_REV") || 0),
+  };
+}
+
+function authGet_() {
+  const a = authRead_(PropertiesService.getScriptProperties());
+  return { ok: true, state: a.state, rev: a.rev };
+}
+
+// Count the attempt before anything is checked. One lock for every caller, so
+// a thousand parallel guesses still only get `max` answers per window.
+function authBegin_(d) {
+  const bucket = String(d.bucket || "").replace(/[^a-z]/g, "").slice(0, 12);
+  if (!bucket) return { ok: false, error: "bad-bucket" };
+  const max = Math.min(Math.max(Number(d.max) || 5, 1), 50);
+  const windowMs = Math.min(Math.max(Number(d.windowMs) || 86400000, 60000), 7 * 86400000);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const name = "ADMIN_HITS_" + bucket;
+    const now = Date.now();
+    const hits = JSON.parse(props.getProperty(name) || "[]").filter(function (t) { return t > now - windowMs; });
+    if (hits.length >= max) {
+      return { ok: true, allowed: false, retryAt: hits[hits.length - max] + windowMs };
+    }
+    hits.push(now);
+    props.setProperty(name, JSON.stringify(hits));
+    const a = authRead_(props);
+    return { ok: true, allowed: true, state: a.state, rev: a.rev };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// Saves only if nobody else saved since `rev` was read.
+function authSave_(d) {
+  if (typeof d.state !== "string" || !d.state || d.state.length > 8000) return { ok: false, error: "bad-state" };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const rev = Number(props.getProperty("ADMIN_REV") || 0);
+    if (rev !== Number(d.rev)) return { ok: false, error: "conflict" };
+    props.setProperties({ ADMIN_STATE: d.state, ADMIN_REV: String(rev + 1) });
+    (d.clear || []).slice(0, 5).forEach(function (b) {
+      props.deleteProperty("ADMIN_HITS_" + String(b).replace(/[^a-z]/g, ""));
+    });
+    return { ok: true, rev: rev + 1 };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function notify_(d) {
+  const text = String(d.text || "").slice(0, 2000);
+  if (!text) return { ok: false, error: "empty" };
+  MailApp.sendEmail({
+    to: TO,
+    name: "Portfolio admin",
+    subject: String(d.subject || "Portfolio admin").slice(0, 150),
+    body: text,
+    htmlBody: String(d.html || "").slice(0, 6000) || undefined,
+  });
+  return { ok: true };
 }
 
 /* -- helpers ----------------------------------------------------- */

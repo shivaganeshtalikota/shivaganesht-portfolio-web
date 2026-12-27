@@ -3,12 +3,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { STATUSES, type Lead } from "@/lib/admin-types";
 import type { ExtraProject, SiteConfig } from "@/lib/site-config";
+import { SecurityTab } from "@/components/admin/SecurityTab";
 
 type ProjectRow = { slug: string; name: string; group: string; featured: boolean; href: string };
-type Tab = "leads" | "projects" | "hire";
+type Tab = "leads" | "projects" | "hire" | "security";
 
 const INPUT =
-  "w-full rounded-[var(--radius-sm)] border border-[var(--rule-strong)] bg-[var(--bg)] px-3 py-2 text-[14.5px] text-[var(--ink)] outline-none focus:border-[var(--accent)] focus:ring-[3px] focus:ring-[var(--accent-wash)]";
+  "w-full rounded-[var(--radius-sm)] border border-[var(--rule-strong)] bg-[var(--bg)] px-3 py-2 text-[14.5px] text-[var(--ink)] outline-none focus:border-[var(--ink-3)]";
 const BTN =
   "inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-[13.5px] transition-all active:scale-[0.97] disabled:opacity-50";
 const SOLID = `${BTN} bg-[var(--ink)] text-[var(--bg)] hover:opacity-85`;
@@ -68,8 +69,17 @@ function Toast({ msg }: { msg: { text: string; bad?: boolean } | null }) {
   );
 }
 
-export function AdminApp({ projects, siteUrl }: { projects: ProjectRow[]; siteUrl: string }) {
+export function AdminApp({
+  projects,
+  siteUrl,
+  hasAuthenticator,
+}: {
+  projects: ProjectRow[];
+  siteUrl: string;
+  hasAuthenticator: boolean;
+}) {
   const [tab, setTab] = useState<Tab>("leads");
+  const [authOn, setAuthOn] = useState(hasAuthenticator);
   const [leads, setLeads] = useState<Lead[] | null>(null);
   const [leadsErr, setLeadsErr] = useState("");
   const [config, setConfig] = useState<SiteConfig | null>(null);
@@ -177,18 +187,19 @@ export function AdminApp({ projects, siteUrl }: { projects: ProjectRow[]; siteUr
             <span className="font-[family-name:var(--font-serif)] text-[24px] leading-none">Admin</span>
             <span className="mono-sm hidden text-[11px] text-[var(--ink-3)] sm:inline">shivaganeshtalikota</span>
           </div>
-          <nav className="flex flex-wrap items-center gap-1 rounded-full border border-[var(--rule)] p-1">
+          <nav className="order-last flex w-full items-center justify-between gap-1 rounded-full border border-[var(--rule)] p-1 sm:order-none sm:w-auto sm:justify-start">
             {(
               [
                 ["leads", "Leads"],
                 ["projects", "Projects"],
                 ["hire", "Hire page"],
+                ["security", "Security"],
               ] as const
             ).map(([k, l]) => (
               <button
                 key={k}
                 onClick={() => setTab(k)}
-                className={`rounded-full px-4 py-1.5 text-[13.5px] transition-colors ${
+                className={`whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] transition-colors sm:px-4 sm:text-[13.5px] ${
                   tab === k ? "bg-[var(--ink)] text-[var(--bg)]" : "text-[var(--ink-2)] hover:text-[var(--ink)]"
                 }`}
               >
@@ -219,15 +230,24 @@ export function AdminApp({ projects, siteUrl }: { projects: ProjectRow[]; siteUr
       </header>
 
       <main className="mx-auto max-w-[1200px] px-5 pt-8">
+        {!authOn && tab !== "security" && (
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--accent)] bg-[var(--accent-wash)] px-5 py-3.5">
+            <p className="text-[14.5px]">Your authenticator isn&apos;t set up yet, so a PIN is all it takes to get in here.</p>
+            <button className={SOLID} onClick={() => setTab("security")}>
+              Set it up
+            </button>
+          </div>
+        )}
         {tab === "leads" && <LeadsTab leads={leads} error={leadsErr} onUpdate={updateLead} />}
         {tab === "projects" && config && (
           <ProjectsTab projects={projects} config={config} setConfig={setConfig} />
         )}
         {tab === "hire" && config && <HireTab config={config} setConfig={setConfig} siteUrl={siteUrl} />}
-        {tab !== "leads" && !config && <p className="text-[var(--ink-3)]">{loading ? "Loading…" : "Couldn't load settings. Refresh."}</p>}
+        {tab === "security" && <SecurityTab on={authOn} setOn={setAuthOn} say={say} />}
+        {(tab === "projects" || tab === "hire") && !config && <p className="text-[var(--ink-3)]">{loading ? "Loading…" : "Couldn't load settings. Refresh."}</p>}
       </main>
 
-      {tab !== "leads" && dirty && (
+      {(tab === "projects" || tab === "hire") && dirty && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--rule)] bg-[var(--glass)] backdrop-blur-xl">
           <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-5 py-3">
             <span className="text-[14px] text-[var(--ink-2)]">Unsaved changes</span>
