@@ -1,19 +1,42 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { STATUSES, type Lead } from "@/lib/admin-types";
-import type { ExtraProject, SiteConfig } from "@/lib/site-config";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { STATUSES, type Lead, type Stats } from "@/lib/admin-types";
+import type { ExtraProject, NowSection, PackageKey, SiteConfig, TrackedLink } from "@/lib/site-config";
+import { HireTab } from "@/components/admin/HireTab";
+import { LinksTab } from "@/components/admin/LinksTab";
+import { OverviewTab, type Tools } from "@/components/admin/OverviewTab";
 import { SecurityTab } from "@/components/admin/SecurityTab";
+import { SiteTab } from "@/components/admin/SiteTab";
+import { ago, BTN, GHOST, inr, INPUT, num, SOLID, Toggle } from "@/components/admin/ui";
 
 type ProjectRow = { slug: string; name: string; group: string; featured: boolean; href: string };
-type Tab = "leads" | "projects" | "hire" | "security";
 
-const INPUT =
-  "w-full rounded-[var(--radius-sm)] border border-[var(--rule-strong)] bg-[var(--bg)] px-3 py-2 text-[14.5px] text-[var(--ink)] outline-none focus:border-[var(--ink-3)]";
-const BTN =
-  "inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-[13.5px] transition-all active:scale-[0.97] disabled:opacity-50";
-const SOLID = `${BTN} bg-[var(--ink)] text-[var(--bg)] hover:opacity-85`;
-const GHOST = `${BTN} border border-[var(--rule-strong)] text-[var(--ink)] hover:bg-[var(--fill)]`;
+const TABS = [
+  ["overview", "Overview"],
+  ["leads", "Leads"],
+  ["links", "Links"],
+  ["projects", "Projects"],
+  ["hire", "Hire page"],
+  ["site", "Site"],
+  ["security", "Security"],
+] as const;
+type Tab = (typeof TABS)[number][0];
+// the tabs whose edits wait for "Save & publish"
+const EDITING: Tab[] = ["projects", "hire", "site"];
+
+/* The wording in the code, which the edit boxes start from. */
+export type Originals = {
+  availableLabel: string;
+  homeIntro: string;
+  nowUpdated: string;
+  now: NowSection[];
+  hireHeadline: string;
+  hireIntro: string;
+  hireButton: string;
+  packages: { key: PackageKey; name: string; for: string; line: string; items: string[] }[];
+  work: { img: string; name: string }[];
+};
 
 const STATUS_TONE: Record<string, string> = {
   new: "bg-[var(--accent)] text-[var(--accent-ink)]",
@@ -24,43 +47,12 @@ const STATUS_TONE: Record<string, string> = {
   lost: "bg-[var(--fill-2)] text-[var(--ink-3)]",
 };
 
-function ago(iso: string) {
-  const t = new Date(iso).getTime();
-  if (!t) return "";
-  const s = (Date.now() - t) / 1000;
-  if (s < 60) return "just now";
-  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
-  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
-  if (s < 86400 * 30) return `${Math.floor(s / 86400)}d ago`;
-  return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-}
-
-const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
-const num = (v: unknown) => Number(String(v ?? "").replace(/[^\d.]/g, "")) || 0;
-
-function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      onClick={() => onChange(!on)}
-      className={`relative inline-block h-6 w-11 shrink-0 rounded-full transition-colors ${on ? "bg-[var(--accent)]" : "bg-[var(--fill-2)]"}`}
-    >
-      <span
-        className={`absolute left-0 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${on ? "translate-x-[22px]" : "translate-x-0.5"}`}
-      />
-    </button>
-  );
-}
-
 function Toast({ msg }: { msg: { text: string; bad?: boolean } | null }) {
   if (!msg) return null;
   return (
     <div
       role="status"
-      className={`fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-full px-5 py-2.5 text-[14px] shadow-[var(--shadow-lg)] ${
+      className={`fixed bottom-20 left-1/2 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-full px-5 py-2.5 text-[14px] shadow-[var(--shadow-lg)] ${
         msg.bad ? "bg-[var(--accent)] text-[var(--accent-ink)]" : "bg-[var(--ink)] text-[var(--bg)]"
       }`}
     >
@@ -73,12 +65,16 @@ export function AdminApp({
   projects,
   siteUrl,
   hasAuthenticator,
+  originals,
+  tools,
 }: {
   projects: ProjectRow[];
   siteUrl: string;
   hasAuthenticator: boolean;
+  originals: Originals;
+  tools: Tools;
 }) {
-  const [tab, setTab] = useState<Tab>("leads");
+  const [tab, setTabState] = useState<Tab>("overview");
   const [authOn, setAuthOn] = useState(hasAuthenticator);
   const [leads, setLeads] = useState<Lead[] | null>(null);
   const [leadsErr, setLeadsErr] = useState("");
@@ -87,11 +83,40 @@ export function AdminApp({
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<{ text: string; bad?: boolean } | null>(null);
+  const [days, setDays] = useState(28);
+  const [stats, setStats] = useState<Stats | null>(null);
+  const [statsErr, setStatsErr] = useState("");
+  const [statsBusy, setStatsBusy] = useState(false);
+  // bumped when settings are replaced from outside, so edit boxes start over
+  const [rev, setRev] = useState(0);
+  const toastTimer = useRef(0);
+  const dirtyRef = useRef(false);
+  const nav = useRef<HTMLElement>(null);
 
   const say = useCallback((text: string, bad = false) => {
     setToast({ text, bad });
-    window.setTimeout(() => setToast(null), 2600);
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(null), 2600);
   }, []);
+
+  // the open tab lives in the address, so a refresh stays where you were
+  const setTab = useCallback((t: Tab) => {
+    setTabState(t);
+    window.history.replaceState(null, "", `#${t}`);
+    window.scrollTo({ top: 0 });
+  }, []);
+  useEffect(() => {
+    const read = () => {
+      const t = window.location.hash.slice(1);
+      if (TABS.some(([k]) => k === t)) setTabState(t as Tab);
+    };
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, []);
+  useEffect(() => {
+    nav.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [tab]);
 
   const signOutIfExpired = (status: number) => {
     if (status === 401) window.location.reload();
@@ -112,17 +137,41 @@ export function AdminApp({
     } else setLeadsErr("Couldn't reach the server");
     if (c.status === "fulfilled") {
       const d = (await c.value.json().catch(() => ({}))) as { ok?: boolean; config?: SiteConfig };
-      if (d.ok && d.config) {
+      // never on top of edits that aren't saved yet
+      if (d.ok && d.config && !dirtyRef.current) {
         setConfig(d.config);
         setSavedConfig(JSON.stringify(d.config));
+        setRev((n) => n + 1);
       }
     }
     setLoading(false);
   }, []);
 
+  const latest = useRef(0);
+  const loadStats = useCallback(async (range: number) => {
+    const turn = ++latest.current;
+    setStatsBusy(true);
+    try {
+      const res = await fetch(`/api/admin/stats?days=${range}`, { cache: "no-store" });
+      signOutIfExpired(res.status);
+      const d = (await res.json().catch(() => ({}))) as Stats & { ok?: boolean; error?: string };
+      if (turn !== latest.current) return;
+      if (d.ok) {
+        setStats(d);
+        setStatsErr("");
+      } else setStatsErr(d.error ?? "no answer");
+    } catch {
+      if (turn === latest.current) setStatsErr("no connection");
+    }
+    if (turn === latest.current) setStatsBusy(false);
+  }, []);
+
   useEffect(() => {
     load();
   }, [load]);
+  useEffect(() => {
+    loadStats(days);
+  }, [loadStats, days]);
 
   // refresh leads when you come back to the tab
   useEffect(() => {
@@ -132,6 +181,34 @@ export function AdminApp({
   }, [load]);
 
   const dirty = config ? JSON.stringify(config) !== savedConfig : false;
+  useEffect(() => {
+    dirtyRef.current = dirty;
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  // Links save on their own, without publishing half-done edits elsewhere.
+  async function saveLinks(links: TrackedLink[]) {
+    try {
+      const res = await fetch("/api/admin/config", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ config: { ...(JSON.parse(savedConfig) as SiteConfig), links } }),
+      });
+      signOutIfExpired(res.status);
+      const d = (await res.json().catch(() => ({}))) as { ok?: boolean; config?: SiteConfig };
+      if (!d.ok || !d.config) throw new Error();
+      const saved = d.config;
+      setSavedConfig(JSON.stringify(saved));
+      setConfig((c) => (c && dirtyRef.current ? { ...c, links: saved.links } : saved));
+      return true;
+    } catch {
+      say("Couldn't save the link. Try again.", true);
+      return false;
+    }
+  }
 
   async function saveConfig() {
     if (!config) return;
@@ -143,12 +220,13 @@ export function AdminApp({
         body: JSON.stringify({ config }),
       });
       signOutIfExpired(res.status);
-      const d = (await res.json().catch(() => ({}))) as { ok?: boolean; config?: SiteConfig };
+      const d = (await res.json().catch(() => ({}))) as { ok?: boolean; config?: SiteConfig; error?: string };
       if (d.ok && d.config) {
         setConfig(d.config);
         setSavedConfig(JSON.stringify(d.config));
+        setRev((n) => n + 1);
         say("Saved. Live on the site now.");
-      } else say("Couldn't save. Try again.", true);
+      } else say(d.error === "too-large" ? "That's more text than can be saved. Shorten something." : "Couldn't save. Try again.", true);
     } catch {
       say("Couldn't reach the server.", true);
     }
@@ -174,6 +252,43 @@ export function AdminApp({
     }
   }
 
+  async function addLead(lead: Record<string, string>) {
+    try {
+      const res = await fetch("/api/admin/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(lead),
+      });
+      signOutIfExpired(res.status);
+      const d = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (!d.ok) {
+        say(d.error === "invalid" ? "Check the name and email." : "Couldn't add that lead.", true);
+        return false;
+      }
+      say(`${lead.name} added`);
+      await load();
+      return true;
+    } catch {
+      say("Couldn't reach the server.", true);
+      return false;
+    }
+  }
+
+  async function removeLead(lead: Lead) {
+    const before = leads;
+    setLeads((ls) => ls?.filter((l) => l.id !== lead.id) ?? ls);
+    try {
+      const res = await fetch(`/api/admin/leads?id=${encodeURIComponent(lead.id)}`, { method: "DELETE" });
+      signOutIfExpired(res.status);
+      const d = (await res.json().catch(() => ({}))) as { ok?: boolean };
+      if (!d.ok) throw new Error();
+      say("Moved to the Deleted leads tab of your sheet");
+    } catch {
+      setLeads(before);
+      say("Couldn't delete that lead.", true);
+    }
+  }
+
   async function logout() {
     await fetch("/api/admin/logout", { method: "POST" }).catch(() => {});
     window.location.reload();
@@ -187,19 +302,18 @@ export function AdminApp({
             <span className="font-[family-name:var(--font-serif)] text-[24px] leading-none">Admin</span>
             <span className="mono-sm hidden text-[11px] text-[var(--ink-3)] sm:inline">shivaganeshtalikota</span>
           </div>
-          <nav className="order-last flex w-full items-center justify-between gap-1 rounded-full border border-[var(--rule)] p-1 sm:order-none sm:w-auto sm:justify-start">
-            {(
-              [
-                ["leads", "Leads"],
-                ["projects", "Projects"],
-                ["hire", "Hire page"],
-                ["security", "Security"],
-              ] as const
-            ).map(([k, l]) => (
+          <nav
+            ref={nav}
+            aria-label="Admin"
+            className="no-scrollbar order-last flex w-full items-center gap-1 overflow-x-auto rounded-full border border-[var(--rule)] p-1 max-md:pr-8 max-md:[mask-image:linear-gradient(to_right,#000_calc(100%-44px),transparent)] lg:justify-between xl:order-none xl:w-auto"
+          >
+            {TABS.map(([k, l]) => (
               <button
                 key={k}
+                type="button"
+                aria-current={tab === k ? "page" : undefined}
                 onClick={() => setTab(k)}
-                className={`whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] transition-colors sm:px-4 sm:text-[13.5px] ${
+                className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] transition-colors sm:px-4 sm:text-[13.5px] ${
                   tab === k ? "bg-[var(--ink)] text-[var(--bg)]" : "text-[var(--ink-2)] hover:text-[var(--ink)]"
                 }`}
               >
@@ -213,14 +327,22 @@ export function AdminApp({
             ))}
           </nav>
           <div className="flex items-center gap-2">
-            <button onClick={load} className={GHOST} disabled={loading} aria-label="Refresh">
+            <button
+              onClick={() => {
+                load();
+                loadStats(days);
+              }}
+              className={GHOST}
+              disabled={loading}
+              aria-label="Refresh"
+            >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={loading ? "animate-spin" : ""} aria-hidden>
                 <path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5" />
               </svg>
               <span className="hidden sm:inline">{loading ? "Loading" : "Refresh"}</span>
             </button>
-            <a href="/hire" target="_blank" className={GHOST}>
-              View /hire
+            <a href={tab === "hire" || tab === "links" ? "/hire" : "/"} target="_blank" className={GHOST}>
+              {tab === "hire" || tab === "links" ? "View /hire" : "View site"}
             </a>
             <button onClick={logout} className={GHOST}>
               Sign out
@@ -238,21 +360,55 @@ export function AdminApp({
             </button>
           </div>
         )}
-        {tab === "leads" && <LeadsTab leads={leads} error={leadsErr} onUpdate={updateLead} />}
+        {tab === "overview" && (
+          <OverviewTab
+            stats={stats}
+            busy={statsBusy}
+            error={statsErr}
+            days={days}
+            setDays={setDays}
+            leads={leads}
+            tools={tools}
+            openLeads={() => setTab("leads")}
+            openLinks={() => setTab("links")}
+          />
+        )}
+        {tab === "leads" && <LeadsTab leads={leads} error={leadsErr} onUpdate={updateLead} onAdd={addLead} onRemove={removeLead} />}
+        {tab === "links" && config && (
+          <LinksTab
+            siteUrl={siteUrl}
+            config={config}
+            saveLinks={saveLinks}
+            stats={stats}
+            busy={statsBusy}
+            error={statsErr}
+            days={days}
+            setDays={setDays}
+            leads={leads}
+            say={say}
+          />
+        )}
         {tab === "projects" && config && (
           <ProjectsTab projects={projects} config={config} setConfig={setConfig} />
         )}
-        {tab === "hire" && config && <HireTab config={config} setConfig={setConfig} siteUrl={siteUrl} />}
+        {tab === "hire" && config && <HireTab key={rev} config={config} setConfig={setConfig} originals={originals} />}
+        {tab === "site" && config && <SiteTab key={rev} config={config} setConfig={setConfig} originals={originals} />}
         {tab === "security" && <SecurityTab on={authOn} setOn={setAuthOn} say={say} />}
-        {(tab === "projects" || tab === "hire") && !config && <p className="text-[var(--ink-3)]">{loading ? "Loading…" : "Couldn't load settings. Refresh."}</p>}
+        {(EDITING.includes(tab) || tab === "links") && !config && <p className="text-[var(--ink-3)]">{loading ? "Loading…" : "Couldn't load settings. Refresh."}</p>}
       </main>
 
-      {(tab === "projects" || tab === "hire") && dirty && (
+      {dirty && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--rule)] bg-[var(--glass)] backdrop-blur-xl">
           <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-5 py-3">
             <span className="text-[14px] text-[var(--ink-2)]">Unsaved changes</span>
             <div className="flex gap-2">
-              <button className={GHOST} onClick={() => setConfig(JSON.parse(savedConfig))}>
+              <button
+                className={GHOST}
+                onClick={() => {
+                  setConfig(JSON.parse(savedConfig));
+                  setRev((n) => n + 1);
+                }}
+              >
                 Discard
               </button>
               <button className={SOLID} onClick={saveConfig} disabled={saving}>
@@ -273,11 +429,16 @@ function LeadsTab({
   leads,
   error,
   onUpdate,
+  onAdd,
+  onRemove,
 }: {
   leads: Lead[] | null;
   error: string;
   onUpdate: (id: string, patch: Partial<Pick<Lead, "status" | "notes" | "value">>) => void;
+  onAdd: (lead: Record<string, string>) => Promise<boolean>;
+  onRemove: (lead: Lead) => void;
 }) {
+  const [adding, setAdding] = useState(false);
   const [filter, setFilter] = useState<string>("open");
   const [q, setQ] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
@@ -357,6 +518,16 @@ function LeadsTab({
       )}
 
       <div className="mt-8 flex flex-wrap items-center gap-2">
+        <button className={SOLID} onClick={() => setAdding((v) => !v)} aria-expanded={adding}>
+          {adding ? "Close" : "Add a lead"}
+        </button>
+        <button className={GHOST} onClick={() => downloadCsv(shown)} disabled={!shown.length}>
+          Download as CSV
+        </button>
+      </div>
+      {adding && <AddLead onAdd={onAdd} onDone={() => setAdding(false)} />}
+
+      <div className="mt-5 flex flex-wrap items-center gap-2">
         {["open", "all", ...STATUSES].map((s) => (
           <button
             key={s}
@@ -384,10 +555,69 @@ function LeadsTab({
           </li>
         )}
         {shown.map((l) => (
-          <LeadCard key={l.id} lead={l} open={openId === l.id} onToggle={() => setOpenId(openId === l.id ? null : l.id)} onUpdate={onUpdate} />
+          <LeadCard key={l.id} lead={l} open={openId === l.id} onToggle={() => setOpenId(openId === l.id ? null : l.id)} onUpdate={onUpdate} onRemove={onRemove} />
         ))}
       </ul>
     </div>
+  );
+}
+
+const CSV_COLS = ["when", "name", "phone", "email", "organisation", "need", "budget", "topic", "message", "source", "page", "status", "value", "notes"] as const;
+
+function downloadCsv(leads: Lead[]) {
+  // a leading = + - or @ would run as a formula in Excel
+  const esc = (v: unknown) => `"${String(v ?? "").replace(/^(?=[=+\-@\t])/, "'").replace(/"/g, '""')}"`;
+  const text = [CSV_COLS.join(","), ...leads.map((l) => CSV_COLS.map((c) => esc(l[c])).join(","))].join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff", text], { type: "text/csv;charset=utf-8" }));
+  a.download = `leads-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function AddLead({ onAdd, onDone }: { onAdd: (lead: Record<string, string>) => Promise<boolean>; onDone: () => void }) {
+  const [d, setD] = useState<Record<string, string>>({ name: "", phone: "", organisation: "", need: "", source: "whatsapp", value: "", notes: "" });
+  const [busy, setBusy] = useState(false);
+  const field = (k: string, label: string, more: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
+    <label className="block">
+      <span className="mb-1.5 block text-[13px] text-[var(--ink-2)]">{label}</span>
+      <input className={INPUT} value={d[k]} onChange={(e) => setD({ ...d, [k]: e.target.value })} {...more} />
+    </label>
+  );
+  return (
+    <form
+      className="surface mt-4 grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-3"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setBusy(true);
+        if (await onAdd({ ...d, source: `source=${d.source}` })) onDone();
+        setBusy(false);
+      }}
+    >
+      {field("name", "Name", { required: true, minLength: 2, maxLength: 120 })}
+      {field("phone", "Phone", { type: "tel", maxLength: 30 })}
+      {field("organisation", "Business", { maxLength: 200 })}
+      {field("need", "What they need", { maxLength: 40, placeholder: "e.g. New website" })}
+      <label className="block">
+        <span className="mb-1.5 block text-[13px] text-[var(--ink-2)]">How they reached you</span>
+        <select className={INPUT} value={d.source} onChange={(e) => setD({ ...d, source: e.target.value })}>
+          <option value="whatsapp">WhatsApp</option>
+          <option value="call">Phone call</option>
+          <option value="instagram">Instagram message</option>
+          <option value="referral">Someone referred them</option>
+          <option value="in-person">In person</option>
+          <option value="other">Other</option>
+        </select>
+      </label>
+      {field("value", "Deal value (₹)", { inputMode: "numeric", maxLength: 12 })}
+      <label className="block sm:col-span-2 lg:col-span-3">
+        <span className="mb-1.5 block text-[13px] text-[var(--ink-2)]">Notes</span>
+        <textarea className={`${INPUT} resize-y`} rows={2} value={d.notes} onChange={(e) => setD({ ...d, notes: e.target.value })} />
+      </label>
+      <button className={`${SOLID} justify-self-start`} disabled={busy || d.name.trim().length < 2}>
+        {busy ? "Adding…" : "Add lead"}
+      </button>
+    </form>
   );
 }
 
@@ -396,12 +626,15 @@ function LeadCard({
   open,
   onToggle,
   onUpdate,
+  onRemove,
 }: {
   lead: Lead;
   open: boolean;
+  onRemove: (lead: Lead) => void;
   onToggle: () => void;
   onUpdate: (id: string, patch: Partial<Pick<Lead, "status" | "notes" | "value">>) => void;
 }) {
+  const [sure, setSure] = useState(false);
   const [notes, setNotes] = useState(l.notes ?? "");
   const [value, setValue] = useState(String(l.value ?? ""));
   useEffect(() => {
@@ -444,9 +677,11 @@ function LeadCard({
                   Call {l.phone}
                 </a>
               )}
-              <a href={mail} className={GHOST}>
-                Email
-              </a>
+              {l.email && (
+                <a href={mail} className={GHOST}>
+                  Email
+                </a>
+              )}
             </div>
             <dl className="grid grid-cols-[110px_1fr] gap-x-3 gap-y-1.5 text-[14px]">
               <dt className="text-[var(--ink-3)]">Email</dt>
@@ -495,6 +730,21 @@ function LeadCard({
             >
               Save notes
             </button>
+            {sure ? (
+              <div className="flex flex-wrap items-center gap-2 text-[13.5px]">
+                <span className="text-[var(--ink-2)]">Delete {l.name}?</span>
+                <button type="button" className={`${BTN} bg-[var(--accent)] text-[var(--accent-ink)]`} onClick={() => onRemove(l)}>
+                  Yes, delete
+                </button>
+                <button type="button" className={GHOST} onClick={() => setSure(false)}>
+                  Keep
+                </button>
+              </div>
+            ) : (
+              <button type="button" className="justify-self-start text-[13px] text-[var(--ink-3)] underline underline-offset-2 hover:text-[var(--ink)]" onClick={() => setSure(true)}>
+                Delete this lead
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -635,95 +885,6 @@ function ProjectsTab({
           </section>
         );
       })}
-    </div>
-  );
-}
-
-/* ── hire page ─────────────────────────────────────────────────── */
-
-function HireTab({ config, setConfig, siteUrl }: { config: SiteConfig; setConfig: (c: SiteConfig) => void; siteUrl: string }) {
-  const h = config.hire;
-  const set = (patch: Partial<SiteConfig["hire"]>) => setConfig({ ...config, hire: { ...h, ...patch } });
-  const link = (src: string, medium: string) => `${siteUrl}/hire?utm_source=${src}&utm_medium=${medium}&utm_campaign=freelance`;
-  const links = [
-    ["Instagram bio", link("instagram", "bio")],
-    ["Instagram ads", link("instagram", "paid")],
-    ["Facebook ads", link("facebook", "paid")],
-    ["Google Ads", link("google", "cpc")],
-    ["WhatsApp", link("whatsapp", "message")],
-    ["LinkedIn", link("linkedin", "post")],
-  ];
-
-  return (
-    <div className="grid gap-8 lg:grid-cols-2">
-      <section className="surface grid content-start gap-5 p-6">
-        <h2 className="text-[18px] font-medium">Availability</h2>
-        <div className="flex items-center justify-between gap-4">
-          <span className="text-[14.5px]">Show &quot;slots open this month&quot;</span>
-          <Toggle on={h.showSlots} label="Show slots" onChange={(v) => set({ showSlots: v })} />
-        </div>
-        <label className="flex items-center justify-between gap-4">
-          <span className="text-[14.5px]">Slots open</span>
-          <span className="flex items-center gap-2">
-            <button className={GHOST} onClick={() => set({ slotsOpen: Math.max(0, h.slotsOpen - 1) })} aria-label="One fewer">
-              −
-            </button>
-            <span className="w-8 text-center font-[family-name:var(--font-serif)] text-[26px]">{h.slotsOpen}</span>
-            <button className={GHOST} onClick={() => set({ slotsOpen: Math.min(20, h.slotsOpen + 1) })} aria-label="One more">
-              +
-            </button>
-          </span>
-        </label>
-        <label className="block">
-          <span className="mb-1.5 block text-[14.5px]">Notice bar at the top</span>
-          <input
-            className={INPUT}
-            maxLength={140}
-            value={h.notice}
-            onChange={(e) => set({ notice: e.target.value })}
-            placeholder="e.g. Diwali offer: free logo with every Business site this month"
-          />
-          <span className="mt-1 block text-[12px] text-[var(--ink-3)]">Leave empty to hide it.</span>
-        </label>
-      </section>
-
-      <section className="surface grid content-start gap-5 p-6">
-        <h2 className="text-[18px] font-medium">Prices</h2>
-        <div className="flex items-center justify-between gap-4">
-          <span className="text-[14.5px]">Show &quot;from&quot; prices on packages</span>
-          <Toggle on={h.showPrices} label="Show prices" onChange={(v) => set({ showPrices: v })} />
-        </div>
-        {(["launch", "business", "app"] as const).map((k) => (
-          <label key={k} className="flex items-center justify-between gap-4">
-            <span className="text-[14.5px] capitalize">{k === "app" ? "Custom" : k}</span>
-            <input
-              className={`${INPUT} max-w-[180px]`}
-              value={h.prices[k]}
-              onChange={(e) => set({ prices: { ...h.prices, [k]: e.target.value } })}
-              placeholder="e.g. ₹9,999"
-            />
-          </label>
-        ))}
-        <p className="text-[12.5px] text-[var(--ink-3)]">When prices are off, packages say &quot;Quote in 24 hours&quot;.</p>
-      </section>
-
-      <section className="surface grid content-start gap-3 p-6 lg:col-span-2">
-        <h2 className="text-[18px] font-medium">Tracked links</h2>
-        <p className="text-[13.5px] text-[var(--ink-3)]">
-          Use these instead of the plain link, so every lead shows where it came from here and in Google Analytics.
-        </p>
-        <ul className="mt-2 grid gap-2">
-          {links.map(([label, url]) => (
-            <li key={label} className="flex flex-wrap items-center gap-3 rounded-[var(--radius-sm)] border border-[var(--rule)] p-2.5">
-              <span className="w-[120px] text-[13.5px] text-[var(--ink-2)]">{label}</span>
-              <code className="min-w-0 flex-1 truncate font-[family-name:var(--font-mono)] text-[12.5px]">{url}</code>
-              <button className={GHOST} onClick={() => navigator.clipboard?.writeText(url)}>
-                Copy
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
     </div>
   );
 }

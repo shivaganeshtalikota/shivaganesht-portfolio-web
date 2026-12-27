@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/ui";
 import { ContactForm } from "@/components/ContactForm";
 import { Reveal } from "@/components/Reveal";
 import { SITE, SOCIALS } from "@/data/site";
+import { getSiteConfig } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
@@ -11,7 +12,10 @@ export const metadata: Metadata = {
   description: `Get in touch with Shiva Ganesh Talikota — ${SITE.email}. Open to engineering roles, collaborations and speaking invitations.`,
 };
 
-export default function ContactPage() {
+export const revalidate = 300;
+
+export default async function ContactPage() {
+  const { site } = await getSiteConfig();
   return (
     <>
       <Crumbs name="Contact" path="/contact" />
@@ -42,10 +46,10 @@ export default function ContactPage() {
                     {SITE.email}
                   </a>
                   <p className="mt-2 text-[14px] text-[var(--ink-2)]">{SITE.location}</p>
-                  {SITE.available && (
+                  {site.available && (
                     <p className="mt-4 inline-flex items-center gap-2">
                       <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden />
-                      <span className="label text-[var(--accent)]">{SITE.availableLabel}</span>
+                      <span className="label text-[var(--accent)]">{site.availableLabel || SITE.availableLabel}</span>
                     </p>
                   )}
                 </div>

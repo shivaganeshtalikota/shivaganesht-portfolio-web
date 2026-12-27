@@ -3,6 +3,7 @@ import { Crumbs } from "@/components/JsonLd";
 import { PageHeader, Arrow } from "@/components/ui";
 import { Reveal, Stagger, StaggerItem } from "@/components/Reveal";
 import { NOW, SITE } from "@/data/site";
+import { getSiteConfig } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/now" },
@@ -11,20 +12,25 @@ export const metadata: Metadata = {
     "What Shiva Ganesh Talikota is working on right now: automapp, matriXO, DevAgentic workshops, and what he's open to.",
 };
 
-export default function NowPage() {
+export const revalidate = 300;
+
+export default async function NowPage() {
+  const { site } = await getSiteConfig();
+  const updated = site.nowUpdated || NOW.updated;
+  const sections = site.now.length ? site.now : NOW.sections;
   return (
     <>
       <Crumbs name="Now" path="/now" />
       <PageHeader
         index="01"
-        eyebrow={`Now · updated ${NOW.updated}`}
+        eyebrow={`Now · updated ${updated}`}
         title={<>What I{"'"}m doing <em className="italic">at the moment.</em></>}
         lede={NOW.intro}
       />
 
       <section className="shell">
         <Stagger>
-          {NOW.sections.map((sec, i) => (
+          {sections.map((sec, i) => (
             <StaggerItem key={sec.heading}>
               <div className="grid gap-5 border-t border-[var(--rule)] py-10 md:grid-cols-12 md:gap-8 md:py-12">
                 <div className="md:col-span-4">
@@ -52,7 +58,7 @@ export default function NowPage() {
       <section className="shell py-16 md:py-24">
         <Reveal>
           <p className="mono-sm text-[var(--ink-3)]">
-            Last updated {NOW.updated}. If this is badly out of date, do tell me.
+            Last updated {updated}. If this is badly out of date, do tell me.
           </p>
         </Reveal>
         <Reveal delay={0.08}>

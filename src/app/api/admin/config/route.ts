@@ -29,6 +29,6 @@ export async function PUT(req: Request) {
   if (!r.ok) return Response.json({ ok: false, error: r.error }, { status: 502 });
   // live pages pick up the change on their next visit
   revalidateTag(CONFIG_TAG, { expire: 0 });
-  for (const p of ["/", "/projects", "/hire"]) revalidatePath(p);
+  revalidatePath("/", "layout");
   return Response.json({ ok: true, config });
 }

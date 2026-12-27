@@ -260,7 +260,8 @@ function Logo({ expanded, onClick }: { expanded: boolean; onClick: () => void })
 
 /* ── the bar ─────────────────────────────────────────────────── */
 
-export function Nav() {
+/* `banner` is the announcement strip, set from /admin. */
+export function Nav({ banner, bannerUrl }: { banner: string; bannerUrl: string }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -360,6 +361,24 @@ export function Nav() {
           className="pointer-events-none absolute inset-x-0 top-0 -z-10 transition-opacity duration-500"
           style={{ height: "var(--safe-t)", background: "var(--bg)", opacity: scrolled || open ? 1 : 0 }}
         />
+        {banner && (
+          <div
+            className="flex items-center justify-center bg-[var(--ink)] px-5 text-center text-[12.5px] leading-tight text-[var(--bg)] md:text-[13.5px]"
+            style={{ height: "var(--banner-h)" }}
+          >
+            {bannerUrl ? (
+              <a
+                href={bannerUrl}
+                {...(bannerUrl.startsWith("/") ? {} : { target: "_blank", rel: "noreferrer" })}
+                className="underline decoration-[var(--accent)] underline-offset-4 hover:opacity-85"
+              >
+                {banner}
+              </a>
+            ) : (
+              <span>{banner}</span>
+            )}
+          </div>
+        )}
         <nav
           className="mx-auto flex max-w-[1240px] items-center justify-between gap-4 px-5 md:px-10 xl:grid xl:grid-cols-[1fr_auto_1fr]"
           style={{ height: "var(--nav-h)" }}
@@ -439,7 +458,7 @@ export function Nav() {
         {open && (
           <motion.div
             className="fixed inset-0 z-[55] overflow-y-auto overscroll-contain xl:hidden"
-            style={{ top: "calc(var(--nav-h) + var(--safe-t))", background: "var(--bg)" }}
+            style={{ top: "calc(var(--banner-h) + var(--nav-h) + var(--safe-t))", background: "var(--bg)" }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1, pointerEvents: "auto" }}
             exit={{ opacity: 0, pointerEvents: "none" }}

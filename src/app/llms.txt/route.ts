@@ -1,5 +1,5 @@
-import { HIRE_URL, NICHES, PACKAGES, STEPS, WORK, hireFaq, priceLine } from "@/data/hire";
-import { getSiteConfig, type SiteConfig } from "@/lib/site-config";
+import { HIRE_URL, NICHES, STEPS, hireFaq, packagesFor, priceLine, workFor } from "@/data/hire";
+import { applyConfig, getSiteConfig, type SiteConfig } from "@/lib/site-config";
 import {
   AWARDS,
   EDUCATION,
@@ -21,7 +21,8 @@ export const revalidate = 300;
    Everything here is either self-attested by Shiva or independently
    verified; award wording is deliberately precise. */
 
-function build(hire: SiteConfig["hire"]) {
+function build(config: SiteConfig) {
+  const { hire, site } = config;
   const L: string[] = [];
   const p = (s = "") => L.push(s);
 
@@ -37,7 +38,7 @@ function build(hire: SiteConfig["hire"]) {
   p(`- LinkedIn: https://www.linkedin.com/in/shivaganesht`);
   p(`- Mentoring: ${SITE.topmate}`);
   p(`- Company: matriXO — https://matrixo.in`);
-  p(`- Status: ${SITE.availableLabel}`);
+  if (site.available) p(`- Status: ${site.availableLabel || SITE.availableLabel}`);
   p(`- Hire for a website or web app: ${HIRE_URL}`);
   p();
 
@@ -63,7 +64,7 @@ function build(hire: SiteConfig["hire"]) {
   p(`- Ownership: the client owns the domain, hosting, code and logins.`);
   p();
   p(`### Packages`);
-  for (const pk of PACKAGES) {
+  for (const pk of packagesFor(hire)) {
     const pr = hire.showPrices && hire.prices[pk.key] ? ` (from ${hire.prices[pk.key]})` : "";
     p(`- ${pk.name}${pr}: ${pk.line} For ${pk.for.toLowerCase()}. ${pk.items.join("; ")}.`);
   }
@@ -72,7 +73,7 @@ function build(hire: SiteConfig["hire"]) {
   STEPS.forEach(([t, d], i) => p(`${i + 1}. ${t}: ${d}`));
   p();
   p(`### Live websites he has built`);
-  for (const w of WORK) p(`- ${w.name} (${w.url.replace(/^https?:\/\//, "")}): ${w.kind}. ${w.what}`);
+  for (const w of workFor(hire)) p(`- ${w.name} (${w.url.replace(/^https?:\/\//, "")}): ${w.kind}. ${w.what}`);
   p();
   p(`### Questions businesses ask`);
   for (const [q, a] of hireFaq(hire)) {
@@ -108,18 +109,18 @@ function build(hire: SiteConfig["hire"]) {
 
   p(`## What people have said`);
   p();
-  for (const t of TESTIMONIALS) p(`- "${t.quote}" (${t.name}, ${t.context})`);
+  for (const t of [...site.reviews, ...TESTIMONIALS]) p(`- "${t.quote}" (${t.name}, ${t.context})`);
   p();
 
   p(`## Projects`);
   p();
-  for (const pr of PROJECTS) {
+  for (const pr of applyConfig(PROJECTS, config)) {
     p(`### ${pr.name} (${pr.year}) — ${pr.role}`);
     p(`${pr.tagline}`);
     p();
     for (const b of pr.body) p(b);
     p();
-    p(`Stack: ${pr.tech.join(", ")}`);
+    if (pr.tech.length) p(`Stack: ${pr.tech.join(", ")}`);
     for (const h of pr.highlights) p(`- ${h}`);
     for (const l of pr.links) p(`- ${l.label}: ${l.href}`);
     p();
@@ -200,8 +201,7 @@ function build(hire: SiteConfig["hire"]) {
 }
 
 export async function GET() {
-  const { hire } = await getSiteConfig();
-  return new Response(build(hire), {
+  return new Response(build(await getSiteConfig()), {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
       "Cache-Control": "public, max-age=3600, s-maxage=86400",

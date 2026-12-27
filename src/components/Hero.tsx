@@ -9,7 +9,9 @@ import { HERO, SITE } from "@/data/site";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-export function Hero() {
+/* `available` is the badge text, or empty for no badge; both props come from
+   /admin by way of the home page. */
+export function Hero({ available, intro }: { available: string; intro: string }) {
   // on a first visit, hold the entrance until the intro lifts
   const [d] = useState(introDelay);
 
@@ -26,13 +28,13 @@ export function Hero() {
               animate={{ opacity: 1 }}
               transition={{ duration: 0.8, delay: d, ease: EASE }}
             >
-              {SITE.available && (
+              {available && (
                 <span className="flex items-center gap-2">
                   <span className="relative flex h-1.5 w-1.5">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-60" />
                     <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
                   </span>
-                  <span className="label text-[var(--accent)]">{SITE.availableLabel}</span>
+                  <span className="label text-[var(--accent)]">{available}</span>
                 </span>
               )}
             </motion.div>
@@ -64,7 +66,7 @@ export function Hero() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: d + 0.42, ease: EASE }}
             >
-              {HERO.sub}
+              {intro || HERO.sub}
             </motion.p>
 
             <motion.div

@@ -46,7 +46,7 @@ const HELP: Line[] = [
   { t: "out", v: "" },
 ];
 
-export function Terminal() {
+export function Terminal({ available }: { available: string }) {
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
@@ -238,8 +238,12 @@ export function Terminal() {
           { t: "out", v: "  linkedin   linkedin.com/in/shivaganesht" },
           { t: "out", v: "  topmate    topmate.io/shivaganesht" },
           { t: "out", v: "" },
-          { t: "accent", v: `  ${SITE.availableLabel.toLowerCase()}.` },
-          { t: "out", v: "" },
+          ...(available
+            ? [
+                { t: "accent" as const, v: `  ${available.toLowerCase()}.` },
+                { t: "out" as const, v: "" },
+              ]
+            : []),
         ]);
         break;
       }

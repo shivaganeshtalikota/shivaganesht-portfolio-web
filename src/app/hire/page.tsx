@@ -7,12 +7,26 @@ import { HireForm } from "@/components/HireForm";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE } from "@/data/site";
 import { getSiteConfig } from "@/lib/site-config";
-import { HIRE_URL, NICHES, PACKAGES, PAINS, PHONE, PROMISES, STEPS, WORK, hireFaq, priceNumber } from "@/data/hire";
+import {
+  HIRE_BUTTON,
+  HIRE_HEADLINE,
+  HIRE_INTRO,
+  HIRE_URL,
+  NICHES,
+  PAINS,
+  PHONE,
+  PROMISES,
+  STEPS,
+  hireFaq,
+  packagesFor,
+  priceNumber,
+  workFor,
+} from "@/data/hire";
 
 /* The one page ads, posts and WhatsApp messages point at. It stands alone:
    no site nav to wander off into, everything a business owner needs to
-   decide, and the form on the same page. Slots, prices and the notice bar
-   come from /admin. */
+   decide, and the form on the same page. The wording, packages, prices,
+   slots, notice bar and WhatsApp buttons can all be changed from /admin. */
 
 export const revalidate = 300;
 
@@ -99,13 +113,30 @@ function Cta({ children = "Get a free quote", big = false }: { children?: React.
   );
 }
 
+/* "brings in *customers.*" → customers. in the accent colour */
+function Headline({ text }: { text: string }) {
+  return text.split("*").map((part, i) =>
+    i % 2 ? (
+      <em key={i} className="italic text-[var(--accent)]">
+        {part}
+      </em>
+    ) : (
+      part
+    ),
+  );
+}
+
 const H2 =
   "font-[family-name:var(--font-serif)] text-[clamp(32px,5vw,52px)] leading-[1.05] tracking-[-0.01em] text-balance";
 
 export default async function HirePage() {
   const cfg = await getSiteConfig();
   const { hire } = cfg;
-  const live = WORK.length;
+  const work = workFor(hire);
+  const packages = packagesFor(hire);
+  const contact = Boolean(PHONE) && hire.showContact;
+  const button = hire.button || HIRE_BUTTON;
+  const live = work.length;
 
   const faq = hireFaq(hire);
   const personId = `${SITE.url}/#person`;
@@ -139,7 +170,7 @@ export default async function HirePage() {
         about: { "@id": serviceId },
         mainEntity: { "@id": serviceId },
         breadcrumb: { "@id": `${HIRE_URL}#breadcrumb` },
-        primaryImageOfPage: `${SITE.url}/work/phonerevive.webp`,
+        primaryImageOfPage: `${SITE.url}/${work[0] ? `work/${work[0].img}` : "portrait/hero"}.webp`,
       },
       {
         "@type": "BreadcrumbList",
@@ -162,10 +193,10 @@ export default async function HirePage() {
         description:
           "Freelance website and web app development for small businesses: fast, mobile-first sites with WhatsApp, Google Maps and SEO built in, designed, built and launched by one developer.",
         url: HIRE_URL,
-        image: [`${SITE.url}/portrait/hero.webp`, ...WORK.slice(0, 4).map((w) => `${SITE.url}/work/${w.img}.webp`)],
+        image: [`${SITE.url}/portrait/hero.webp`, ...work.slice(0, 4).map((w) => `${SITE.url}/work/${w.img}.webp`)],
         logo: `${SITE.url}/brand/mark-night.png`,
         email: SITE.email,
-        ...(PHONE ? { telephone: `+${PHONE}` } : {}),
+        ...(contact ? { telephone: `+${PHONE}` } : {}),
         priceRange: "₹₹",
         currenciesAccepted: "INR",
         paymentAccepted: "UPI, bank transfer",
@@ -214,7 +245,7 @@ export default async function HirePage() {
         hasOfferCatalog: {
           "@type": "OfferCatalog",
           name: "Website and app packages",
-          itemListElement: PACKAGES.map((p) => {
+          itemListElement: packages.map((p) => {
             const n = hire.showPrices ? priceNumber(hire.prices[p.key]) : null;
             return {
               "@type": "Offer",
@@ -245,7 +276,7 @@ export default async function HirePage() {
         "@type": "ItemList",
         "@id": `${HIRE_URL}#portfolio`,
         name: "Live websites built by Shiva Ganesh Talikota",
-        itemListElement: WORK.map((w, i) => ({
+        itemListElement: work.map((w, i) => ({
           "@type": "ListItem",
           position: i + 1,
           item: {
@@ -288,7 +319,7 @@ export default async function HirePage() {
               FAQ
             </a>
             <span className="hidden md:inline-flex">
-              <Cta />
+              <Cta>{button}</Cta>
             </span>
             <a href="#work" className="text-[14px] text-[var(--ink-2)] md:hidden">
               Live work
@@ -315,16 +346,14 @@ export default async function HirePage() {
             </p>
           )}
           <h1 className="font-[family-name:var(--font-serif)] text-[clamp(42px,7.4vw,84px)] leading-[0.98] tracking-[-0.02em] text-balance">
-            A website that brings in <em className="italic text-[var(--accent)]">customers.</em> Live in days, not
-            months.
+            <Headline text={hire.headline || HIRE_HEADLINE} />
           </h1>
           <p className="mt-7 max-w-[52ch] text-[18px] leading-relaxed text-[var(--ink-2)] text-pretty">
-            I&apos;m Shiva Ganesh Talikota, a freelance web developer in Hyderabad. I design, build and launch fast
-            websites and web apps for small businesses, and you deal with me directly from the first call to launch day.
+            {hire.intro || HIRE_INTRO}
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-4">
-            <WhatsAppButton place="hero" />
-            <Cta big>Get a free quote</Cta>
+            {contact && <WhatsAppButton place="hero" />}
+            <Cta big>{button}</Cta>
             <a
               href="#work"
               className="px-2 py-3 text-[15px] text-[var(--ink)] underline decoration-[var(--rule-strong)] underline-offset-4 hover:decoration-[var(--ink)]"
@@ -345,29 +374,33 @@ export default async function HirePage() {
             ))}
           </ul>
         </div>
-        <a href="#work" className="group relative block" aria-label="See live client work">
-          <div className="relative aspect-[16/10] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--rule)] shadow-[var(--shadow-lg)]">
-            <Image
-              src="/work/phonerevive.webp"
-              alt="Phone Revive website, built by Shiva Ganesh"
-              fill
-              priority
-              sizes="(min-width:1024px) 40vw, 100vw"
-              className="object-cover object-top"
-            />
-          </div>
-          <div className="absolute -bottom-6 -left-4 w-[58%] overflow-hidden rounded-[var(--radius-md)] border border-[var(--rule)] shadow-[var(--shadow-lg)] sm:-left-8">
-            <div className="relative aspect-[16/9]">
+        {work[0] && (
+          <a href="#work" className="group relative block" aria-label="See live client work">
+            <div className="relative aspect-[16/10] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--rule)] shadow-[var(--shadow-lg)]">
               <Image
-                src="/work/vipl.webp"
-                alt="VIPL Constructions website, built by Shiva Ganesh"
+                src={`/work/${work[0].img}.webp`}
+                alt={`${work[0].name} website, built by Shiva Ganesh`}
                 fill
-                sizes="(min-width:1024px) 22vw, 55vw"
+                priority
+                sizes="(min-width:1024px) 40vw, 100vw"
                 className="object-cover object-top"
               />
             </div>
-          </div>
-        </a>
+            {work[1] && (
+              <div className="absolute -bottom-6 -left-4 w-[58%] overflow-hidden rounded-[var(--radius-md)] border border-[var(--rule)] shadow-[var(--shadow-lg)] sm:-left-8">
+                <div className="relative aspect-[16/9]">
+                  <Image
+                    src={`/work/${work[1].img}.webp`}
+                    alt={`${work[1].name} website, built by Shiva Ganesh`}
+                    fill
+                    sizes="(min-width:1024px) 22vw, 55vw"
+                    className="object-cover object-top"
+                  />
+                </div>
+              </div>
+            )}
+          </a>
+        )}
       </section>
 
       {/* pain */}
@@ -416,7 +449,7 @@ export default async function HirePage() {
             </p>
           </div>
           <ul className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {WORK.map((w, i) => (
+            {work.map((w, i) => (
               <li
                 key={w.name}
                 className="group flex flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--rule)] bg-[var(--bg-raised)]"
@@ -461,10 +494,12 @@ export default async function HirePage() {
           </ul>
           <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
             <Cta big>I want one like these</Cta>
-            <WhatsAppButton
-              place="work"
-              message="Hi Shiva, I saw the sites you've built and I'd like one like these for my business."
-            />
+            {contact && (
+              <WhatsAppButton
+                place="work"
+                message="Hi Shiva, I saw the sites you've built and I'd like one like these for my business."
+              />
+            )}
           </div>
         </div>
       </section>
@@ -478,7 +513,7 @@ export default async function HirePage() {
             covers exactly that.
           </p>
           <ul className="mt-12 grid gap-6 lg:grid-cols-3">
-            {PACKAGES.map((p) => {
+            {packages.map((p) => {
               const price = hire.showPrices ? hire.prices[p.key] : "";
               return (
                 <li
@@ -517,13 +552,15 @@ export default async function HirePage() {
                   </ul>
                   <div className="mt-8 flex flex-wrap items-center gap-3">
                     <Cta>Get a quote for {p.name}</Cta>
-                    <WhatsAppButton
-                      place={`package-${p.key}`}
-                      className="px-5 py-2.5 text-[14.5px]"
-                      message={`Hi Shiva, I'm interested in the ${p.name} package for my business. Can you send me a free quote?`}
-                    >
-                      WhatsApp
-                    </WhatsAppButton>
+                    {contact && (
+                      <WhatsAppButton
+                        place={`package-${p.key}`}
+                        className="px-5 py-2.5 text-[14.5px]"
+                        message={`Hi Shiva, I'm interested in the ${p.name} package for my business. Can you send me a free quote?`}
+                      >
+                        WhatsApp
+                      </WhatsAppButton>
+                    )}
                   </div>
                 </li>
               );
@@ -640,7 +677,7 @@ export default async function HirePage() {
                 </li>
               ))}
             </ul>
-            {PHONE && (
+            {contact && (
               <div className="mt-10 border-t border-[var(--rule)] pt-8">
                 <p className="mb-4 text-[15px] text-[var(--ink-2)]">
                   Rather not fill a form? Tap below, the message is already written.
@@ -652,7 +689,7 @@ export default async function HirePage() {
               </div>
             )}
           </div>
-          <HireForm email={SITE.email} />
+          <HireForm email={SITE.email} whatsapp={contact} />
         </div>
       </section>
 
@@ -678,18 +715,22 @@ export default async function HirePage() {
         className="fixed inset-x-0 bottom-0 z-40 border-t transition-transform duration-300 border-[var(--rule)] bg-[var(--glass)] p-3 pb-[calc(12px+var(--safe-b))] backdrop-blur-xl md:hidden [&.away]:translate-y-full"
       >
         <div className="flex gap-2.5">
-          <WhatsAppButton place="sticky" className="flex-1 px-4 py-3.5 text-[16px]">
-            WhatsApp
-          </WhatsAppButton>
-          <CallButton place="sticky" className="w-[54px] shrink-0">
-            <></>
-          </CallButton>
+          {contact && (
+            <>
+              <WhatsAppButton place="sticky" className="flex-1 px-4 py-3.5 text-[16px]">
+                WhatsApp
+              </WhatsAppButton>
+              <CallButton place="sticky" className="w-[54px] shrink-0">
+                <></>
+              </CallButton>
+            </>
+          )}
           <a
             href="#start"
             data-cta
             className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[var(--accent)] px-4 py-3.5 text-[16px] font-medium text-[var(--accent-ink)]"
           >
-            {PHONE ? "Free quote" : "Get a free quote"}
+            {contact ? "Free quote" : button}
             <svg
               width="15"
               height="15"

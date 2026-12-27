@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Instrument_Sans, Instrument_Serif, JetBrains_Mono } from "next/font/google";
-import { AWARDS, EVENTS, LANGUAGES, PROJECTS, SERVICES, SITE, TALKS } from "@/data/site";
+import { AWARDS, EVENTS, LANGUAGES, PROJECTS, SERVICES, SITE, TALKS, type Project } from "@/data/site";
 import { Providers } from "@/components/Providers";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
@@ -15,6 +15,8 @@ import { Secrets } from "@/components/Secrets";
 import { Shortcuts } from "@/components/Shortcuts";
 import { JsonLd } from "@/components/JsonLd";
 import { Tracking } from "@/components/Tracking";
+import { VisitCounter } from "@/components/VisitCounter";
+import { applyConfig, getSiteConfig } from "@/lib/site-config";
 import "./globals.css";
 
 const serif = Instrument_Serif({
@@ -123,7 +125,7 @@ export const viewport: Viewport = {
 const personId = `${SITE.url}/#person`;
 const siteId = `${SITE.url}/#website`;
 
-const graph = {
+const graphFor = (seeking: string, projects: Project[]) => ({
   "@context": "https://schema.org",
   "@graph": [
     {
@@ -183,7 +185,7 @@ const graph = {
         name: l.name,
         alternateName: l.code,
       })),
-      seeks: { "@type": "Demand", name: SITE.availableLabel },
+      ...(seeking ? { seeks: { "@type": "Demand", name: seeking } } : {}),
       hasOccupation: [
         {
           "@type": "Occupation",
@@ -244,8 +246,8 @@ const graph = {
     {
       "@type": "ItemList",
       name: "Projects by Shiva Ganesh Talikota",
-      numberOfItems: PROJECTS.length,
-      itemListElement: PROJECTS.map((p, i) => ({
+      numberOfItems: projects.length,
+      itemListElement: projects.map((p, i) => ({
         "@type": "ListItem",
         position: i + 1,
         item: {
@@ -296,11 +298,18 @@ const graph = {
         performer: { "@id": personId },
       })),
   ],
-};
+});
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const config = await getSiteConfig();
+  const { site } = config;
   return (
-    <html lang="en-IN" suppressHydrationWarning className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
+    <html
+      lang="en-IN"
+      suppressHydrationWarning
+      className={`${serif.variable} ${sans.variable} ${mono.variable}`}
+      data-banner={site.banner ? "" : undefined}
+    >
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -310,7 +319,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: `(function(){var d=document.documentElement;try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light'){d.setAttribute('data-theme',t)}}catch(e){}var p=location.pathname,bare=p.indexOf('/hire')===0||p.indexOf('/admin')===0;if(bare){d.setAttribute('data-bare','')}try{var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;d.setAttribute('data-intro',rm||bare?'done':'on')}catch(e){d.setAttribute('data-intro','done')}try{var n=navigator,c=n.connection;if((n.deviceMemory&&n.deviceMemory<=4)||(n.hardwareConcurrency&&n.hardwareConcurrency<=2)||(c&&c.saveData)){d.classList.add('lite')}}catch(e){}})();`,
           }}
         />
-        <JsonLd data={graph} />
+        <JsonLd
+          data={graphFor(site.available ? site.availableLabel || SITE.availableLabel : "", applyConfig(PROJECTS, config))}
+        />
       </head>
       <body>
         <div data-chrome className="contents">
@@ -328,19 +339,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             Skip to content
           </a>
           <div data-chrome className="contents">
-            <Nav />
+            <Nav banner={site.banner} bannerUrl={site.bannerUrl} />
             <ScrollRail />
           </div>
           <main id="main">{children}</main>
           <div data-chrome className="contents">
             <Footer />
             <Easter />
-            <Terminal />
+            <Terminal available={site.available ? site.availableLabel || SITE.availableLabel : ""} />
             <Secrets />
             <Shortcuts />
           </div>
           <Analytics />
           <Tracking />
+          <VisitCounter />
         </Providers>
       </body>
     </html>

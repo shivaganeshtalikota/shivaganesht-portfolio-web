@@ -1,8 +1,17 @@
 import { Reveal, Stagger, StaggerItem } from "./Reveal";
 import { TESTIMONIALS, SITE } from "@/data/site";
+import type { Review } from "@/lib/site-config";
 import { Arrow } from "./ui";
 
-export function Testimonials({ index = "05", compact = false }: { index?: string; compact?: boolean }) {
+export function Testimonials({
+  index = "05",
+  compact = false,
+  more = [],
+}: {
+  index?: string;
+  compact?: boolean;
+  more?: Review[];
+}) {
   return (
     <section className={compact ? "" : "shell py-20 md:py-32"}>
       {!compact && (
@@ -14,7 +23,7 @@ export function Testimonials({ index = "05", compact = false }: { index?: string
         </Reveal>
       )}
       <Stagger className={`grid gap-5 md:grid-cols-2 ${compact ? "" : "mt-10"}`}>
-        {TESTIMONIALS.map((t) => (
+        {[...more, ...TESTIMONIALS].map((t) => (
           <StaggerItem key={t.name} className="h-full">
             <figure className="surface flex h-full flex-col p-7">
               <span className="font-display text-[46px] leading-[0.6] text-[var(--accent)]" aria-hidden>

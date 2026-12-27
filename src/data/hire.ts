@@ -1,4 +1,5 @@
 import { SITE } from "@/data/site";
+import type { PackageKey, PackageText } from "@/lib/site-config";
 
 /* Content for the /hire page, shared with llms.txt and the structured
    data so what answer engines read matches what visitors see. */
@@ -12,8 +13,20 @@ export const PHONE_LABEL = PHONE.replace(/^91(\d{5})(\d{5})$/, "+91 $1 $2");
 export const WA_DEFAULT = "Hi Shiva, I saw your page and I'd like a free quote for a website for my business.";
 export const waLink = (message: string = WA_DEFAULT) => `https://wa.me/${PHONE}?text=${encodeURIComponent(message)}`;
 
-type HirePrices = { launch: string; business: string; app: string };
-type HireSettings = { showPrices: boolean; prices: HirePrices };
+type HireSettings = {
+  showPrices: boolean;
+  prices: Record<PackageKey, string>;
+  packages: Record<PackageKey, PackageText>;
+  hiddenWork: string[];
+  faq: [string, string][];
+};
+
+/* The page's own words. Any of them can be replaced from /admin; words
+   between *asterisks* in the headline get the accent colour. */
+export const HIRE_HEADLINE = "A website that brings in *customers.* Live in days, not months.";
+export const HIRE_INTRO =
+  "I'm Shiva Ganesh Talikota, a freelance web developer in Hyderabad. I design, build and launch fast websites and web apps for small businesses, and you deal with me directly from the first call to launch day.";
+export const HIRE_BUTTON = "Get a free quote";
 
 export const WORK = [
   {
@@ -124,6 +137,14 @@ export const PACKAGES = [
   },
 ];
 
+/* Packages and client sites with the admin's changes applied. */
+export const packagesFor = (h: HireSettings) =>
+  PACKAGES.map((p) => {
+    const o = h.packages[p.key];
+    return { ...p, for: o.for || p.for, line: o.line || p.line, items: o.items.length ? o.items : p.items };
+  });
+export const workFor = (h: HireSettings) => WORK.filter((w) => !h.hiddenWork.includes(w.img));
+
 export const STEPS = [
   ["Tell me what you need", "Two minutes, using the form below."],
   ["Free call and a quote", "A 20-minute call, then a written quote and timeline within 24 hours."],
@@ -159,6 +180,11 @@ export function priceLine(h: HireSettings): string {
 
 export function hireFaq(h: HireSettings): [string, string][] {
   const prices = priceLine(h);
+  const shows = (img: string) => !h.hiddenWork.includes(img);
+  const examples = [
+    shows("phonerevive") && "a phone repair shop (phonerevive.in)",
+    shows("vipl") && "a construction firm (viplconstructions.com)",
+  ].filter(Boolean);
   return [
     [
       "How much does a website cost?",
@@ -171,7 +197,8 @@ export function hireFaq(h: HireSettings): [string, string][] {
     ],
     [
       "What kinds of businesses do you build websites for?",
-      "Shops, repair centres, clinics, builders and contractors, coaching centres, salons, restaurants, real estate agents and public figures. Live examples include a phone repair shop (phonerevive.in) and a construction firm (viplconstructions.com).",
+      "Shops, repair centres, clinics, builders and contractors, coaching centres, salons, restaurants, real estate agents and public figures." +
+        (examples.length ? ` Live examples include ${examples.join(" and ")}.` : ""),
     ],
     [
       "Will my website show up on Google and in AI answers like ChatGPT?",
@@ -201,6 +228,7 @@ export function hireFaq(h: HireSettings): [string, string][] {
       "What do you need from me?",
       "Your logo if you have one, photos of your work, and 20 minutes to talk about your business. I can write the words for you.",
     ],
+    ...h.faq,
   ];
 }
 

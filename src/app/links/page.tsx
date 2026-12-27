@@ -4,6 +4,7 @@ import { Crumbs } from "@/components/JsonLd";
 import { Mark } from "@/components/Mark";
 import { Reveal, Stagger, StaggerItem } from "@/components/Reveal";
 import { SITE, SOCIALS } from "@/data/site";
+import { getSiteConfig } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/links" },
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 /* The page for an Instagram bio: one column, big targets, the things people
-   actually came for at the top. */
+   actually came for at the top. Links added in /admin go first. */
 const PRIMARY = [
   { href: "/contact?topic=talk", label: "Invite me to speak", note: "events, colleges, meetups" },
   { href: "/work-with-me", label: "Work with me", note: "talks, workshops, brands, roles" },
@@ -55,7 +56,10 @@ function Row({ href, label, note, strong }: { href: string; label: string; note?
   );
 }
 
-export default function LinksPage() {
+export const revalidate = 300;
+
+export default async function LinksPage() {
+  const { site } = await getSiteConfig();
   return (
     <>
       <Crumbs name="Links" path="/links" />
@@ -75,8 +79,8 @@ export default function LinksPage() {
           </Reveal>
 
           <Stagger className="mt-10 space-y-3">
-            {PRIMARY.map((l, i) => (
-              <StaggerItem key={l.href}>
+            {[...site.bioLinks, ...PRIMARY].map((l, i) => (
+              <StaggerItem key={l.href + l.label}>
                 <Row {...l} strong={i === 0} />
               </StaggerItem>
             ))}

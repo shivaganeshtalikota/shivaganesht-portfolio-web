@@ -5,6 +5,9 @@
  *    (which projects show, booking slots, prices) stored in the "Config" tab
  *  - Admin sign-in -> keeps the sealed auth state, counts attempts, and mails
  *    the forgot-PIN code. Only ever to TO, never to an address in the request.
+ *  - Visits -> one row per page view, link open or button tap in the "Visits"
+ *    tab, added up for the admin's Overview and Links tabs. No names, no IP
+ *    addresses: a visitor is a code that changes every day.
  *
  * Only the site's server talks to this script, always with SECRET.
  * The one exception is GET ?action=config, which returns public display
@@ -20,6 +23,10 @@
  *
  * After editing later: Deploy -> Manage deployments -> edit (pencil) ->
  * Version: New version -> Deploy. The URL stays the same.
+ *
+ * Google Analytics and Search numbers come from a second file in the same
+ * project, scripts/google-stats.gs. Read the warning at the top of it before
+ * deploying a new version of this one.
  */
 
 const TO = "shivaganesht@icloud.com";
@@ -45,6 +52,10 @@ function doPost(e) {
       case "lead": return json_(addLead_(d));
       case "leads": return json_({ ok: true, leads: listLeads_() });
       case "updateLead": return json_(updateLead_(d));
+      case "addManual": return json_(addManual_(d));
+      case "deleteLead": return json_(deleteLead_(d));
+      case "visits": return json_(addVisits_(d));
+      case "stats": return json_(stats_(d));
       case "getConfig": return json_({ ok: true, config: getConfig_() });
       case "setConfig": return json_(setConfig_(d.config));
       case "authGet": return json_(authGet_());
@@ -147,6 +158,50 @@ function updateLead_(d) {
   }
 }
 
+// A lead that came by phone, WhatsApp or in person, typed in from /admin.
+function addManual_(d) {
+  if (!String(d.name || "").trim()) return { ok: false, error: "no-name" };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const id = Utilities.getUuid().slice(0, 8);
+    const row = {
+      ID: id, When: new Date(), Topic: "Added by hand", Name: d.name, Email: d.email || "",
+      Phone: d.phone || "", Organisation: d.organisation || "", Need: d.need || "", Budget: "",
+      Message: "", Source: d.source || "", Page: "", Status: "new", Notes: d.notes || "",
+      Value: d.value || "", Updated: new Date(),
+    };
+    leadsSheet_().appendRow(LEAD_COLS.map(function (c) { return cell_(row[c]); }));
+    return { ok: true, id: id };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// Moves the row to a "Deleted leads" tab, so a slip can be undone in the sheet.
+function deleteLead_(d) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sh = leadsSheet_();
+    const n = sh.getLastRow() - 1;
+    const ids = n > 0 ? sh.getRange(2, 1, n, 1).getValues() : [];
+    for (let i = 0; i < ids.length; i++) {
+      if (String(ids[i][0]) !== String(d.id)) continue;
+      const ss = SpreadsheetApp.getActiveSpreadsheet();
+      const bin = ss.getSheetByName("Deleted leads") || ss.insertSheet("Deleted leads");
+      if (bin.getLastRow() === 0) bin.appendRow(LEAD_COLS);
+      const row = sh.getRange(i + 2, 1, 1, LEAD_COLS.length).getValues()[0];
+      bin.appendRow(row.map(function (v) { return cell_(v); }));
+      sh.deleteRow(i + 2);
+      return { ok: true };
+    }
+    return { ok: false, error: "not-found" };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 function leadsSheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName("Leads");
@@ -165,6 +220,173 @@ function leadsSheet_() {
     sh.getRange(1, 1, 1, LEAD_COLS.length).setFontWeight("bold");
   }
   return sh;
+}
+
+/* -- visits ------------------------------------------------------- */
+
+const VISIT_COLS = [
+  "When", "Event", "Path", "Landed on", "Source", "Medium", "Campaign", "Content",
+  "Device", "City", "Country", "Visitor", "Opened", "Detail",
+];
+const VISIT_EVENTS = ["view", "whatsapp", "call", "quote", "form", "work"];
+const VISIT_KEEP = 40000;
+
+function visitsSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName("Visits");
+  if (!sh) {
+    sh = ss.insertSheet("Visits");
+    sh.appendRow(VISIT_COLS);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, VISIT_COLS.length).setFontWeight("bold");
+    // plain text, or Sheets turns a campaign called "jan-5" into a date
+    sh.getRange("B:N").setNumberFormat("@");
+  }
+  return sh;
+}
+
+function plain_(v, n) {
+  return String(v == null ? "" : v).replace(/[\u0000-\u001f]/g, "").replace(/^[=+\-@'\s]+/, "").slice(0, n);
+}
+
+function addVisits_(d) {
+  const list = (Array.isArray(d.visits) ? d.visits : []).slice(0, 50);
+  const sh = visitsSheet_();
+  const now = Date.now();
+  let added = 0;
+  list.forEach(function (v) {
+    if (!v || VISIT_EVENTS.indexOf(v.event) < 0) return;
+    const at = Number(v.at);
+    sh.appendRow([
+      new Date(at > now - 600000 && at <= now ? at : now), v.event,
+      plain_(v.path, 80), plain_(v.landed, 80), plain_(v.source, 60), plain_(v.medium, 60),
+      plain_(v.campaign, 60), plain_(v.content, 60), plain_(v.device, 10), plain_(v.city, 60),
+      plain_(v.country, 2), plain_(v.visitor, 16), v.opened ? "1" : "", plain_(v.detail, 60),
+    ]);
+    added++;
+  });
+  // keep the tab quick to read: drop the oldest quarter when it fills up
+  if (sh.getLastRow() > VISIT_KEEP) {
+    const lock = LockService.getScriptLock();
+    if (lock.tryLock(2000)) {
+      try {
+        if (sh.getLastRow() > VISIT_KEEP) sh.deleteRows(2, VISIT_KEEP / 4);
+      } finally {
+        lock.releaseLock();
+      }
+    }
+  }
+  return { ok: true, added: added };
+}
+
+// Days are counted in India time, whatever zone the sheet is set to.
+function istDay_(ms) { return Math.floor((ms + 19800000) / 86400000); }
+function dayLabel_(day) { return new Date(day * 86400000).toISOString().slice(0, 10); }
+
+function stats_(d) {
+  const days = [7, 28, 90].indexOf(Number(d.days)) >= 0 ? Number(d.days) : 28;
+  const sh = visitsSheet_();
+  const n = sh.getLastRow() - 1;
+  const rows = n > 0 ? sh.getRange(2, 1, n, VISIT_COLS.length).getValues() : [];
+  const today = istDay_(Date.now());
+  const start = today - days + 1;
+
+  const blank = function () { return { views: 0, opens: 0, whatsapp: 0, call: 0, quote: 0, form: 0, people: new Set() }; };
+  const cur = blank(), prev = blank();
+  const daily = {};
+  for (let i = start; i <= today; i++) daily[i] = { day: dayLabel_(i), views: 0, people: new Set() };
+  const links = new Map(), pages = new Map(), sources = new Map(), cities = new Map(), devices = new Map(), work = new Map();
+  const addTo = function (map, key, who) {
+    if (!key) return;
+    if (!map.has(key)) map.set(key, new Set());
+    map.get(key).add(who);
+  };
+
+  rows.forEach(function (r) {
+    const ms = r[0] instanceof Date ? r[0].getTime() : new Date(r[0]).getTime();
+    if (!ms) return;
+    const day = istDay_(ms);
+    const event = String(r[1]);
+    const who = day + ":" + r[11];
+    const tagged = String(r[4]) && String(r[5]) !== "referral" && String(r[4]) !== "direct";
+    const inRange = day >= start && day <= today;
+
+    if (tagged) {
+      const key = [r[3], r[4], r[5], r[6], r[7]].map(String).join("|");
+      if (!links.has(key)) {
+        links.set(key, {
+          landed: String(r[3]), source: String(r[4]), medium: String(r[5]), campaign: String(r[6]),
+          content: String(r[7]), opens: 0, taps: 0, allOpens: 0, last: 0, people: new Set(),
+        });
+      }
+      const l = links.get(key);
+      if (event === "view" && String(r[12]) === "1") {
+        l.allOpens++;
+        l.last = Math.max(l.last, ms);
+        if (inRange) { l.opens++; l.people.add(who); }
+      }
+      if (inRange && (event === "whatsapp" || event === "call")) l.taps++;
+    }
+
+    const bucket = inRange ? cur : day >= start - days && day < start ? prev : null;
+    if (!bucket) return;
+    if (event === "view") {
+      bucket.views++;
+      bucket.people.add(who);
+      if (tagged && String(r[12]) === "1") bucket.opens++;
+    } else if (event in bucket) {
+      bucket[event]++;
+    }
+    if (!inRange) return;
+    if (event === "work") work.set(String(r[13]), (work.get(String(r[13])) || 0) + 1);
+    if (event !== "view") return;
+    daily[day].views++;
+    daily[day].people.add(who);
+    pages.set(String(r[2]), (pages.get(String(r[2])) || 0) + 1);
+    addTo(sources, String(r[4]) || "direct", who);
+    addTo(cities, String(r[9]), who);
+    addTo(devices, String(r[8]), who);
+  });
+
+  const total = function (b) {
+    return { views: b.views, visitors: b.people.size, opens: b.opens, whatsapp: b.whatsapp, call: b.call, quote: b.quote, form: b.form };
+  };
+  const top = function (map, size) {
+    return Array.from(map.entries())
+      .map(function (e) { return [e[0], e[1] instanceof Set ? e[1].size : e[1]]; })
+      .sort(function (a, b) { return b[1] - a[1]; })
+      .slice(0, size);
+  };
+  return {
+    ok: true,
+    days: days,
+    since: rows.length ? new Date(rows[0][0]).toISOString() : "",
+    now: total(cur),
+    before: total(prev),
+    daily: Object.keys(daily).map(Number).sort(function (a, b) { return a - b; }).map(function (k) {
+      return { day: daily[k].day, views: daily[k].views, visitors: daily[k].people.size };
+    }),
+    links: Array.from(links.values())
+      .sort(function (a, b) { return b.last - a.last; })
+      .slice(0, 200)
+      .map(function (l) {
+        return {
+          landed: l.landed, source: l.source, medium: l.medium, campaign: l.campaign, content: l.content,
+          opens: l.opens, visitors: l.people.size, taps: l.taps, allOpens: l.allOpens,
+          last: l.last ? new Date(l.last).toISOString() : "",
+        };
+      }),
+    pages: top(pages, 8), sources: top(sources, 8), cities: top(cities, 8), devices: top(devices, 3), work: top(work, 6),
+    google: googleStats_(),
+    sheet: SpreadsheetApp.getActiveSpreadsheet().getUrl(),
+  };
+}
+
+// Written every hour by google-stats.gs; empty until that is connected.
+function googleStats_() {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Google");
+  if (!sh) return null;
+  try { return JSON.parse(sh.getRange("A2").getValue()) || null; } catch (err) { return null; }
 }
 
 /* -- config (what the site shows) --------------------------------- */

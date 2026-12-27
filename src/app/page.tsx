@@ -5,20 +5,25 @@ import { ProjectCard } from "@/components/ProjectCard";
 import { Reveal, Stagger, StaggerItem } from "@/components/Reveal";
 import { Arrow, Button, SectionHead } from "@/components/ui";
 import { Testimonials } from "@/components/Testimonials";
-import { ABOUT_SHORT, AWARDS, EVENTS, PROJECTS as STATIC_PROJECTS } from "@/data/site";
+import { ABOUT_SHORT, AWARDS, EVENTS, PROJECTS as STATIC_PROJECTS, SITE } from "@/data/site";
 import { applyConfig, getSiteConfig } from "@/lib/site-config";
 
 export const revalidate = 300;
 
 export default async function HomePage() {
-  const PROJECTS = applyConfig(STATIC_PROJECTS, await getSiteConfig());
+  const config = await getSiteConfig();
+  const { site } = config;
+  const PROJECTS = applyConfig(STATIC_PROJECTS, config);
   const featured = PROJECTS.filter((p) => p.featured);
   const rail = EVENTS.slice(0, 6);
   const top = AWARDS.slice(0, 3);
+  // sections can be switched off from /admin, so the numbers follow what shows
+  const order = ["about", "work", site.showSpeaking && "speaking", site.showRecognition && "recognition", site.showReviews && "reviews", "contact"].filter(Boolean);
+  const no = (key: string) => String(order.indexOf(key) + 1).padStart(2, "0");
 
   return (
     <>
-      <Hero />
+      <Hero available={site.available ? site.availableLabel || SITE.availableLabel : ""} intro={site.intro} />
 
       {/* ── about ───────────────────────────────────────────── */}
       <section className="shell py-20 md:py-36">
@@ -80,10 +85,11 @@ export default async function HomePage() {
       </section>
 
       {/* ── speaking ────────────────────────────────────────── */}
+      {site.showSpeaking && (
       <section className="py-20 md:py-36">
         <div className="shell">
           <SectionHead
-            index="03 — Speaking"
+            index={`${no("speaking")} — Speaking`}
             title={<>Where I{"'"}ve been <em className="italic">talking.</em></>}
             lede="Ten of them are documented here, with the photographs. Speaking, organising, and one stint running sponsorship."
             action={{ href: "/speaking", label: "All events" }}
@@ -115,12 +121,14 @@ export default async function HomePage() {
           ))}
         </Stagger>
       </section>
+      )}
 
       {/* ── recognition ─────────────────────────────────────── */}
+      {site.showRecognition && (
       <section className="border-t border-[var(--rule)] bg-[var(--bg-sunken)] py-20 md:py-36">
         <div className="shell">
           <SectionHead
-            index="04 — Recognition"
+            index={`${no("recognition")} — Recognition`}
             title={<>Awards, and the <em className="italic">honest version.</em></>}
             action={{ href: "/awards", label: "All recognition" }}
           />
@@ -142,21 +150,24 @@ export default async function HomePage() {
           </Stagger>
         </div>
       </section>
+      )}
 
       {/* ── what people said ────────────────────────────────── */}
+      {site.showReviews && (
       <section className="shell py-20 md:py-32">
         <SectionHead
-          index="05 — What people said"
+          index={`${no("reviews")} — What people said`}
           title={<>From the people <em className="italic">I&apos;ve mentored.</em></>}
           action={{ href: "/work-with-me", label: "Work with me" }}
         />
-        <Testimonials compact />
+        <Testimonials compact more={site.reviews} />
       </section>
+      )}
 
       {/* ── CTA ─────────────────────────────────────────────── */}
       <section className="shell py-24 md:py-40">
         <Reveal>
-          <p className="label">06 — Contact</p>
+          <p className="label">{no("contact")} — Contact</p>
         </Reveal>
         <Reveal delay={0.06}>
           <h2 className="t-1 mt-7 max-w-[16ch] text-balance">

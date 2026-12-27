@@ -5,6 +5,7 @@ import { Reveal, Stagger, StaggerItem } from "@/components/Reveal";
 import { Testimonials } from "@/components/Testimonials";
 import { Crumbs, JsonLd } from "@/components/JsonLd";
 import { SERVICES, SITE } from "@/data/site";
+import { getSiteConfig } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/work-with-me" },
@@ -48,7 +49,10 @@ const FAQ = [
   },
 ];
 
-export default function WorkWithMePage() {
+export const revalidate = 300;
+
+export default async function WorkWithMePage() {
+  const { site } = await getSiteConfig();
   return (
     <>
       <Crumbs name="Work with me" path="/work-with-me" />
@@ -144,7 +148,7 @@ export default function WorkWithMePage() {
         </Stagger>
       </section>
 
-      <Testimonials index="02" />
+      <Testimonials index="02" more={site.reviews} />
 
       {/* how it works */}
       <section className="border-t border-[var(--rule)] bg-[var(--bg-sunken)] py-20 md:py-28">

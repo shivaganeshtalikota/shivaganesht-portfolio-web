@@ -50,7 +50,7 @@ function Chips({
   );
 }
 
-export function HireForm({ email }: { email: string }) {
+export function HireForm({ email, whatsapp }: { email: string; whatsapp: boolean }) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [mail, setMail] = useState("");
@@ -125,7 +125,7 @@ export function HireForm({ email }: { email: string }) {
           I&apos;ll message you on WhatsApp or email within 24 hours to set up a quick call. Have a look at what your
           competitors&apos; sites do well and badly, it makes the call more useful.
         </p>
-        <div className="mt-7">
+        <div className="mt-7" hidden={!whatsapp}>
           <WhatsAppButton
             place="form-sent"
             className="px-6 py-3.5 text-[15.5px]"

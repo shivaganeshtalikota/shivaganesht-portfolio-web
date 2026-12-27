@@ -70,6 +70,7 @@
   --shadow-lg: 0 2px 8px rgba(20, 19, 15, 0.06), 0 24px 64px rgba(20, 19, 15, 0.1);
 
   --nav-h: 60px;
+  --banner-h: 0px;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
   --grain: 0.028;
@@ -170,7 +171,7 @@ html {
   /* NOT smooth: it fights Next's scroll-to-top on navigation and leaves you
      partway down the new page. Smooth is opt-in per interaction instead. */
   scroll-behavior: auto;
-  scroll-padding-top: calc(var(--nav-h) + var(--safe-t) + 28px);
+  scroll-padding-top: calc(var(--banner-h) + var(--nav-h) + var(--safe-t) + 28px);
   /* also on html so the page never paints against the browser's white canvas */
   background: var(--bg);
 }
@@ -347,11 +348,11 @@ body::after {
 
 /* First-screen top padding: clears the fixed nav and the notch. */
 .pt-page {
-  padding-top: calc(7rem + var(--safe-t));
+  padding-top: calc(7rem + var(--banner-h) + var(--safe-t));
 }
 @media (min-width: 768px) {
   .pt-page {
-    padding-top: calc(10rem + var(--safe-t));
+    padding-top: calc(10rem + var(--banner-h) + var(--safe-t));
   }
 }
 
@@ -919,7 +920,7 @@ html[data-intro="run"] [data-logo-name] {
   position: fixed;
   left: 0;
   right: 0;
-  top: calc(var(--nav-h) + var(--safe-t));
+  top: calc(var(--banner-h) + var(--nav-h) + var(--safe-t));
   z-index: 59;
   height: 2px;
   background: var(--accent);
@@ -1092,6 +1093,20 @@ html.lite[data-theme="dark"] {
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* The announcement strip above the nav, set from /admin. Two lines of room
+   on phones, one from 768px. */
+html[data-banner] {
+  --banner-h: 46px;
+}
+@media (min-width: 768px) {
+  html[data-banner] {
+    --banner-h: 36px;
+  }
+}
+html[data-bare] {
+  --banner-h: 0px !important;
 }
 
 /* Standalone pages (/hire, /admin): no site chrome. See BareMode.tsx. */

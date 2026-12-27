@@ -91,7 +91,7 @@ export function Shortcuts() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
-            className="no-print mono-sm pointer-events-none fixed left-1/2 top-[calc(var(--nav-h)+var(--safe-t)+14px)] z-[70] -translate-x-1/2 rounded-full glass-panel backdrop-blur-2xl backdrop-saturate-150 px-3 py-1 text-[11px] text-[var(--ink-2)] shadow-[var(--shadow)]"
+            className="no-print mono-sm pointer-events-none fixed left-1/2 top-[calc(var(--banner-h)+var(--nav-h)+var(--safe-t)+14px)] z-[70] -translate-x-1/2 rounded-full glass-panel backdrop-blur-2xl backdrop-saturate-150 px-3 py-1 text-[11px] text-[var(--ink-2)] shadow-[var(--shadow)]"
           >
             g <span className="text-[var(--ink-3)]">then…</span>
           </motion.div>
