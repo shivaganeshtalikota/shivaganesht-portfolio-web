@@ -40,6 +40,9 @@ An Apple / iOS design language, built from system values rather than approximati
 | `/speaking` | 10 events, 31 photographs, keyboard-navigable lightbox |
 | `/awards` | Awards, recognition, certifications |
 | `/contact` | Composer form (mailto — no backend) + links |
+| `/hire` | Landing page for website clients, with the quote form |
+| `/guides`, `/guides/[slug]` | Guides for business owners: cost, Google Maps, choosing a developer |
+| `/te` | The hire page's main points in Telugu |
 
 ## Content
 
@@ -49,6 +52,17 @@ original event archive and optimised to WebP (28 MB → 4.9 MB).
 
 Claims are stated precisely and deliberately: participation is not described as a win, and
 unverified figures are not published.
+
+## Search and AI answers
+
+- Titles, descriptions, canonical and share previews: `pageMeta()` in `src/lib/seo.ts`.
+- Guides: `src/data/guides.ts`. One page per topic; every number has a source and a date.
+- Change dates: `src/lib/updated.ts`. Edit a date only when that page's words change. The sitemap
+  and `/feed.xml` read it.
+- `/llms.txt` and `/llms-full.txt` come from `src/lib/llms.ts`.
+- `node scripts/keywords.mjs` after a build checks that each page covers the searches it targets.
+- After a deploy that changed pages: `node scripts/indexnow.mjs /hire /guides` (only the pages that
+  changed), then `node scripts/websub.mjs`.
 
 ## Local development
 

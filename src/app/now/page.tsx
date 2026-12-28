@@ -4,13 +4,14 @@ import { PageHeader, Arrow } from "@/components/ui";
 import { Reveal, Stagger, StaggerItem } from "@/components/Reveal";
 import { NOW, SITE } from "@/data/site";
 import { getSiteConfig } from "@/lib/site-config";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/now" },
-  title: "Now",
+export const metadata: Metadata = pageMeta({
+  path: "/now",
+  title: "What I'm Doing Now | Shiva Ganesh Talikota",
   description:
     "What Shiva Ganesh Talikota is working on right now: automapp, matriXO, DevAgentic workshops, and what he's open to.",
-};
+});
 
 export const revalidate = 300;
 

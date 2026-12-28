@@ -7,6 +7,8 @@ import { HireForm } from "@/components/HireForm";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE } from "@/data/site";
 import { getSiteConfig } from "@/lib/site-config";
+import { changedOn } from "@/lib/updated";
+import { GUIDES } from "@/data/guides";
 import {
   HIRE_BUTTON,
   HIRE_HEADLINE,
@@ -32,10 +34,10 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: {
-    absolute: "Website Developer in Hyderabad for Small Businesses | Shiva Ganesh Talikota",
+    absolute: "Website Design in Hyderabad for Small Businesses | Shiva Ganesh",
   },
   description:
-    "Freelance website and web app developer in Hyderabad. Fast, mobile-first business websites with WhatsApp, Google Maps and SEO built in. One-page sites in 24 hours, full websites in 1 to 2 weeks. Free quote.",
+    "Freelance website designer and developer in Hyderabad. One-page sites live in 24 hours, full websites in 1 to 2 weeks, with WhatsApp, Google Maps and SEO. Free quote.",
   alternates: { canonical: "/hire" },
   keywords: [
     "website developer Hyderabad",
@@ -163,9 +165,10 @@ export default async function HirePage() {
         "@type": "WebPage",
         "@id": `${HIRE_URL}#webpage`,
         url: HIRE_URL,
-        name: "Website developer in Hyderabad for small businesses",
+        name: "Website design in Hyderabad for small businesses",
         description: metadata.description,
         inLanguage: "en-IN",
+        dateModified: changedOn("/hire"),
         isPartOf: { "@id": `${SITE.url}/#website` },
         about: { "@id": serviceId },
         mainEntity: { "@id": serviceId },
@@ -659,6 +662,24 @@ export default async function HirePage() {
             )}
           </div>
           <HireForm email={SITE.email} whatsapp={contact} at="end" button={hire.button || undefined} />
+        </div>
+      </section>
+
+      {/* for people still deciding, and how search engines find the guides */}
+      <section aria-labelledby="guides" className="border-t border-[var(--rule)] py-12 md:py-16">
+        <div className="shell grid gap-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-10">
+          <h2 id="guides" className="font-[family-name:var(--font-serif)] text-[28px] leading-tight">
+            Still deciding? Read these first.
+          </h2>
+          <ul className="grid gap-x-8 sm:grid-cols-2">
+            {[...GUIDES.map((g) => ({ href: `/guides/${g.slug}`, label: g.label, lang: "en" })), { href: "/te", label: "తెలుగులో చదవండి", lang: "te" }].map((l) => (
+              <li key={l.href} className="border-b border-[var(--rule)]">
+                <a href={l.href} lang={l.lang} className="block py-3.5 text-[15.5px] text-[var(--ink-2)] hover:text-[var(--ink)]">
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

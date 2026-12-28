@@ -4,13 +4,14 @@ import Image from "next/image";
 import { PageHeader, Button, Tag } from "@/components/ui";
 import { Reveal, Stagger, StaggerItem } from "@/components/Reveal";
 import { ABOUT_LONG, EDUCATION, LANGUAGES, QUICK_ANSWERS, SITE, SKILLS } from "@/data/site";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/about" },
-  title: "About",
+export const metadata: Metadata = pageMeta({
+  path: "/about",
+  title: "About Shiva Ganesh Talikota, Product Engineer in Hyderabad",
   description:
-    "Shiva Ganesh Talikota — founder of matriXO, product engineer and speaker in Hyderabad. The longer version.",
-};
+    "Who Shiva Ganesh Talikota is: founder of matriXO, product engineer, website developer and AI speaker in Hyderabad. His story, education, skills and quick answers.",
+});
 
 export default function AboutPage() {
   return (

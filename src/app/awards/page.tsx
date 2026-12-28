@@ -4,13 +4,14 @@ import Image from "next/image";
 import { PageHeader } from "@/components/ui";
 import { Reveal, Stagger, StaggerItem } from "@/components/Reveal";
 import { AWARDS, CERTIFICATIONS } from "@/data/site";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/awards" },
-  title: "Recognition",
+export const metadata: Metadata = pageMeta({
+  path: "/awards",
+  title: "Awards and Recognition | Shiva Ganesh Talikota",
   description:
-    "Guinness World Records participation at Agentathon 2025, Runner-Up at SAP Code Unnati 4.0, 4× speaker at Microsoft, and more.",
-};
+    "Shiva Ganesh Talikota's recognition: Runner-Up at SAP Code Unnati 4.0, Guinness World Records participation at Agentathon 2025, 4× speaker at Microsoft, and more.",
+});
 
 const KIND: Record<string, string> = {
   record: "World record",

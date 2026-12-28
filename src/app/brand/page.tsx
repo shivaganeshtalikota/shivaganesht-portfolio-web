@@ -6,13 +6,14 @@ import { Crumbs } from "@/components/JsonLd";
 import { Mark } from "@/components/Mark";
 import { SITE } from "@/data/site";
 import brand from "@/data/brand.json";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/brand" },
-  title: "Logo & brand",
+export const metadata: Metadata = pageMeta({
+  path: "/brand",
+  title: "Logo and Brand Colours | Shiva Ganesh Talikota",
   description:
     "Shiva Ganesh Talikota's logo, the serif S with the vermilion dot, to download as SVG, PNG or JPG on dark, light, grey and colour backgrounds, with the brand colours.",
-};
+});
 
 type File = { kind: string; href: string };
 type Item = {

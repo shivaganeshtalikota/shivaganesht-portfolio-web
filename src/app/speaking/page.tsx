@@ -4,13 +4,14 @@ import { PageHeader } from "@/components/ui";
 import { EventGallery } from "@/components/EventGallery";
 import { Reveal, Stagger, StaggerItem } from "@/components/Reveal";
 import { EVENTS, TALKS } from "@/data/site";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/speaking" },
-  title: "Speaking",
+export const metadata: Metadata = pageMeta({
+  path: "/speaking",
+  title: "AI Speaker in Hyderabad: Talks and Events | Shiva Ganesh",
   description:
-    "Speaking at the Microsoft Campus and GitHub Copilot Dev Days, pitching at ISB, organising at T-Hub, DraperU and South India's CSR Summit.",
-};
+    "Talks and events by Shiva Ganesh Talikota, with photos: Microsoft Campus, GitHub Copilot Dev Days, ISB, T-Hub, DraperU and South India's CSR Summit.",
+});
 
 export default function SpeakingPage() {
   const photoCount = EVENTS.reduce((n, e) => n + e.photos.length, 0);

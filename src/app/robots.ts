@@ -23,13 +23,15 @@ const ANSWER_ENGINES = [
   "meta-externalagent",
 ];
 
+/* ?_rsc= addresses are the background files Next.js fetches for links. They
+   are not pages, and crawlers can spend most of their visits on them while
+   real pages wait to be read. */
+const PRIVATE = ["/admin", "/api/", "/*?_rsc=", "/*&_rsc="];
+
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [
-      { userAgent: "*", allow: "/", disallow: ["/admin", "/api/"] },
-      ...ANSWER_ENGINES.map((ua) => ({ userAgent: ua, allow: "/", disallow: ["/admin", "/api/"] })),
-    ],
-    sitemap: `${SITE.url}/sitemap.xml`,
+    rules: ["*", ...ANSWER_ENGINES].map((userAgent) => ({ userAgent, allow: "/", disallow: PRIVATE })),
+    sitemap: [`${SITE.url}/sitemap.xml`, `${SITE.url}/feed.xml`],
     host: SITE.url,
   };
 }

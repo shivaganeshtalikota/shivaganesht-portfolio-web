@@ -5,13 +5,14 @@ import { Mark } from "@/components/Mark";
 import { Reveal, Stagger, StaggerItem } from "@/components/Reveal";
 import { SITE, SOCIALS } from "@/data/site";
 import { getSiteConfig } from "@/lib/site-config";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/links" },
-  title: "Links",
+export const metadata: Metadata = pageMeta({
+  path: "/links",
+  title: "All Links | Shiva Ganesh Talikota",
   description:
     "Every link for Shiva Ganesh Talikota in one place: get a website built, invite him to speak, work with him, the speaker kit, matriXO, Topmate, LinkedIn, GitHub and Instagram.",
-};
+});
 
 /* The page for an Instagram bio: one column, big targets, the things people
    actually came for at the top. Links added in /admin go first. */

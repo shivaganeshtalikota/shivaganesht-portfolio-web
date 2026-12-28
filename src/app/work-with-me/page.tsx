@@ -6,25 +6,14 @@ import { Testimonials } from "@/components/Testimonials";
 import { Crumbs, JsonLd } from "@/components/JsonLd";
 import { SERVICES, SITE } from "@/data/site";
 import { getSiteConfig } from "@/lib/site-config";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/work-with-me" },
-  title: "Hire me: websites, AI builds, talks and workshops",
+export const metadata: Metadata = pageMeta({
+  path: "/work-with-me",
+  title: "Hire an AI Speaker or Engineer in Hyderabad | Shiva Ganesh",
   description:
-    "Hire Shiva Ganesh Talikota to build your business website or an AI feature, live on your own domain. Or book him to speak on agentic AI and generative AI, run a hands-on workshop, collaborate on a tech brand campaign, or hire him as an engineer. Hyderabad, India.",
-  keywords: [
-    "freelance web developer Hyderabad",
-    "website developer for small business",
-    "AI developer for hire",
-    "AI speaker Hyderabad",
-    "agentic AI speaker India",
-    "tech speaker for college events",
-    "GitHub Copilot workshop",
-    "AI workshop for students",
-    "tech brand collaboration India",
-    "hire AI engineer Hyderabad",
-  ],
-};
+    "Invite Shiva Ganesh Talikota to speak on agentic and generative AI, run a hands-on workshop or a brand collaboration, or hire him to build a website or AI feature. Hyderabad, India.",
+});
 
 const FAQ = [
   {

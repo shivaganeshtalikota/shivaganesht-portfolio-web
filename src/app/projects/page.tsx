@@ -5,15 +5,16 @@ import { ProjectCard } from "@/components/ProjectCard";
 import { Reveal, Stagger, StaggerItem } from "@/components/Reveal";
 import { PROJECTS as STATIC_PROJECTS } from "@/data/site";
 import { applyConfig, getSiteConfig } from "@/lib/site-config";
+import { pageMeta } from "@/lib/seo";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/projects" },
-  title: "Work",
+export const metadata: Metadata = pageMeta({
+  path: "/projects",
+  title: "Live Websites and AI Products | Shiva Ganesh Talikota",
   description:
     "Client websites, AI products and experiments by Shiva Ganesh Talikota, every one live: Phone Revive, VIPL Constructions, Afterself, matriXO, pAIr and more.",
-};
+});
 
 const SECTIONS = [
   {

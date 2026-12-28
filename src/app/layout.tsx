@@ -17,6 +17,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { Tracking } from "@/components/Tracking";
 import { VisitCounter } from "@/components/VisitCounter";
 import { applyConfig, getSiteConfig } from "@/lib/site-config";
+import { changedOn } from "@/lib/updated";
 import "./globals.css";
 
 const serif = Instrument_Serif({
@@ -241,7 +242,7 @@ const graphFor = (seeking: string, projects: Project[]) => ({
       name: SITE.title,
       isPartOf: { "@id": siteId },
       mainEntity: { "@id": personId },
-      dateModified: "2026-09-17",
+      dateModified: changedOn("/"),
     },
     {
       "@type": "ItemList",
@@ -322,6 +323,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <JsonLd
           data={graphFor(site.available ? site.availableLabel || SITE.availableLabel : "", applyConfig(PROJECTS, config))}
         />
+        <link rel="alternate" type="application/atom+xml" title="Website guides and updates" href="/feed.xml" />
       </head>
       <body>
         <div data-chrome className="contents">

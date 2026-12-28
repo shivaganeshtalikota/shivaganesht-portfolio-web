@@ -5,12 +5,14 @@ import { ContactForm } from "@/components/ContactForm";
 import { Reveal } from "@/components/Reveal";
 import { SITE, SOCIALS } from "@/data/site";
 import { getSiteConfig } from "@/lib/site-config";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/contact" },
-  title: "Contact",
-  description: `Get in touch with Shiva Ganesh Talikota — ${SITE.email}. Open to engineering roles, collaborations and speaking invitations.`,
-};
+export const metadata: Metadata = pageMeta({
+  path: "/contact",
+  title: "Contact Shiva Ganesh Talikota in Hyderabad",
+  description:
+    `Email ${SITE.email} or use the form. Open to website projects, engineering roles, collaborations and speaking invitations.`,
+});
 
 export const revalidate = 300;
 

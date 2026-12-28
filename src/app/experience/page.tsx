@@ -3,13 +3,14 @@ import { Crumbs } from "@/components/JsonLd";
 import { PageHeader, Button } from "@/components/ui";
 import { Reveal } from "@/components/Reveal";
 import { EDUCATION, EXPERIENCE, SITE } from "@/data/site";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/experience" },
-  title: "Experience",
+export const metadata: Metadata = pageMeta({
+  path: "/experience",
+  title: "Work Experience | Shiva Ganesh Talikota",
   description:
-    "Founder at matriXO, Dell Technologies ambassador, Intel Unnati trainee, Student Tribe, TurboHire and OSSEB.",
-};
+    "Where Shiva Ganesh Talikota has worked since 2023: founder at matriXO, Dell Technologies ambassador, Intel Unnati trainee, Student Tribe, TurboHire and OSSEB.",
+});
 
 export default function ExperiencePage() {
   return (

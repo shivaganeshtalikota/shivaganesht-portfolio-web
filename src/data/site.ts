@@ -722,6 +722,9 @@ export const NAV = [
 ] as const;
 
 export const EXTRA_ROUTES = [
+  { href: "/hire", label: "Get a website built" },
+  { href: "/guides", label: "Website guides" },
+  { href: "/te", label: "Website design, in Telugu" },
   { href: "/work-with-me", label: "Work with me" },
   { href: "/speaking-kit", label: "Speaker kit" },
   { href: "/links", label: "Links" },
@@ -750,6 +753,7 @@ export const MENU: MenuGroup[] = [
       { href: "/projects", label: "Projects", note: "matriXO, automapp, pAIr and more" },
       { href: "/experience", label: "Experience", note: "every role since 2023" },
       { href: "/hire", label: "Get a website built", note: "for your business, free quote in 24 hours" },
+      { href: "/guides", label: "Website guides", note: "costs, Google Maps, what to ask" },
     ],
   },
   {

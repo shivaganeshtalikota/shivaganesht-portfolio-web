@@ -7,13 +7,14 @@ import { PrintButton } from "@/components/PrintButton";
 import { Crumbs } from "@/components/JsonLd";
 import { Mark } from "@/components/Mark";
 import { EVENTS, KIT, SITE, TALKS } from "@/data/site";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/speaking-kit" },
-  title: "Speaker kit: bios, headshots and talk topics",
+export const metadata: Metadata = pageMeta({
+  path: "/speaking-kit",
+  title: "Speaker Kit: Bios, Headshots, Topics | Shiva Ganesh Talikota",
   description:
     "Everything an event organiser needs to put Shiva Ganesh Talikota on a programme: bios at three lengths, headshots, the talks he gives and where he has spoken. Printable as a one-page PDF.",
-};
+});
 
 export default function SpeakingKitPage() {
   // Only the times I was on the programme: speaking, hosting, organising.
@@ -51,7 +52,7 @@ export default function SpeakingKitPage() {
                 Speaker kit
               </p>
             </div>
-            <h1 className="ks-name">{SITE.name}</h1>
+            <div className="ks-name">{SITE.name}</div>
             <p className="ks-role">
               {SITE.role} · {SITE.location}
             </p>

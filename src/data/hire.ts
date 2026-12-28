@@ -25,7 +25,7 @@ type HireSettings = {
    between *asterisks* in the headline get the accent colour. */
 export const HIRE_HEADLINE = "Get a website that brings customers to *your WhatsApp.*";
 export const HIRE_INTRO =
-  "I'm Shiva Ganesh, a freelance web developer in Hyderabad. One-page site live in 24 hours, full website in 1 to 2 weeks. You deal with me directly.";
+  "I'm Shiva Ganesh, a freelance website designer and developer in Hyderabad. One-page site live in 24 hours, full website in 1 to 2 weeks. You deal with me directly.";
 export const HIRE_BUTTON = "Get a free quote";
 
 export const WORK = [
@@ -192,6 +192,10 @@ export function hireFaq(h: HireSettings): [string, string][] {
         "The final price depends on the pages and features you need. You get a written, itemised quote within 24 hours of telling me what you want, before you pay anything.",
     ],
     [
+      "What does a website cost every year?",
+      "Mainly the domain and the hosting, both in your name. As a guide, Hostinger listed a .in domain at ₹899 a year in December 2026. Your quote lists each cost separately.",
+    ],
+    [
       "How long does it take?",
       "A one-page site can be live within 24 hours of getting your content. A full website usually takes one to two weeks. Online stores and apps take longer, and your quote includes a timeline.",
     ],
@@ -211,6 +215,10 @@ export function hireFaq(h: HireSettings): [string, string][] {
     [
       "Do I need to buy a domain and hosting first?",
       "No. I set them up in your name, or use the ones you already have. You keep full ownership either way.",
+    ],
+    [
+      "Do I need a website if I already have an Instagram page?",
+      "Not always. If customers already find you there and you can handle every enquiry, you can wait. A website helps when people search Google for what you sell, want to see prices, or check you before they pay.",
     ],
     [
       "Can I update the site myself?",
