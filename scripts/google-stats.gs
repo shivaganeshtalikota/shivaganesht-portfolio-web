@@ -67,6 +67,23 @@ function gaRange_(days, errors) {
     return { now: pick("date_range_0"), before: pick("date_range_1") };
   };
 
+  // Google refuses search numbers without a page next to them, so the totals are
+  // added up here. A page shown more often counts for more in the average place.
+  const search = function (label, range) {
+    return run(label, {
+      dateRanges: [range], dimensions: m(["landingPagePlusQueryString"]),
+      metrics: m(["organicGoogleSearchClicks", "organicGoogleSearchImpressions", "organicGoogleSearchAveragePosition"]),
+      orderBys: most("organicGoogleSearchImpressions"), limit: 1000,
+    });
+  };
+  const sum = function (rows) {
+    let clicks = 0, shown = 0, place = 0;
+    (rows || []).forEach(function (r) { clicks += r[1]; shown += r[2]; place += r[3] * r[2]; });
+    return shown ? [clicks, shown, Math.round((place / shown) * 1000) / 1000] : null;
+  };
+  const found = search("search", both[0]);
+  const foundBefore = search("search before", both[1]);
+
   return {
     totals: pair(run("totals", { dateRanges: both, metrics: m(["activeUsers", "sessions", "screenPageViews", "userEngagementDuration"]) })),
     campaigns: run("campaigns", {
@@ -77,14 +94,7 @@ function gaRange_(days, errors) {
       dateRanges: now, dimensions: m(["pagePath"]), metrics: m(["screenPageViews", "activeUsers"]),
       orderBys: most("screenPageViews"), limit: 8,
     }),
-    search: pair(run("search", {
-      dateRanges: both,
-      metrics: m(["organicGoogleSearchClicks", "organicGoogleSearchImpressions", "organicGoogleSearchAveragePosition"]),
-    })),
-    searchPages: run("search pages", {
-      dateRanges: now, dimensions: m(["landingPagePlusQueryString"]),
-      metrics: m(["organicGoogleSearchClicks", "organicGoogleSearchImpressions", "organicGoogleSearchAveragePosition"]),
-      orderBys: most("organicGoogleSearchImpressions"), limit: 8,
-    }),
+    search: found && { now: sum(found), before: sum(foundBefore) },
+    searchPages: found && found.slice(0, 8),
   };
 }

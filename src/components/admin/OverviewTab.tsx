@@ -421,7 +421,7 @@ function Google({ google, at, errors, tools }: { google: GoogleRange | null; at:
           </div>
         ) : (
           <p className="text-[14px] text-[var(--ink-3)]">
-            {searchFailed ? "Google Analytics can't see Search Console yet. A new link between them takes a day or two to fill." : "Nothing from Google Search in this period yet."}
+            {searchFailed ? "Google didn't send the search numbers this time. The panel asks again every hour." : "Nothing from Google Search in this period yet."}
           </p>
         )}
         {google.searchPages && google.searchPages.some((r) => Number(r[2]) > 0) && (
@@ -434,7 +434,7 @@ function Google({ google, at, errors, tools }: { google: GoogleRange | null; at:
           See the words people searched
         </a>
       </Card>
-      {errors.length > 0 && !searchFailed && <p className="text-[12.5px] text-[var(--ink-3)] md:col-span-2">Google left out: {errors[0]}</p>}
+      {errors.length > 0 && <p className="text-[12.5px] text-[var(--ink-3)] md:col-span-2">Google left out: {errors[0]}</p>}
     </section>
   );
 }
