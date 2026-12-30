@@ -6,7 +6,7 @@ import { track } from "@/lib/track";
 /* One tap adds me to a phone's contacts. A real tap first gets a short-lived
    pass, and only the card opened with that pass has my number. Without
    JavaScript, or if the pass doesn't come, the plain link still saves the
-   public card: name, role, email and website. */
+   public card, which is the same without my number. */
 export function SaveContact() {
   const [state, setState] = useState<"idle" | "busy" | "done">("idle");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -42,7 +42,7 @@ export function SaveContact() {
       <span className="min-w-0">
         <span className="block text-[17px] font-medium leading-snug">Save my contact</span>
         <span className="mono-sm mt-0.5 block text-[11px] opacity-80" aria-live="polite">
-          {state === "busy" ? "getting my card…" : state === "done" ? "now tap Create or Save on your phone" : "adds my number and email to your phone"}
+          {state === "busy" ? "getting my card…" : state === "done" ? "now tap Create or Save on your phone" : "saves my number, photo and links"}
         </span>
       </span>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0">

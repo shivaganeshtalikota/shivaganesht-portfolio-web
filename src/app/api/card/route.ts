@@ -2,8 +2,8 @@ import { BOT } from "@/lib/bots";
 import { contactCard, makePass, passIsGood } from "@/lib/contact-card";
 
 /* POST: a tap on "Save my contact" asks for a pass (see lib/contact-card.ts).
-   GET:  the card itself. With a pass it has the phone number. Without one it
-         has only what the site already shows: name, role, email, website.
+   GET:  the card itself. With a pass it has the phone number and WhatsApp
+         link. Without one it has only what the site already shows.
    Nothing here may be stored or listed by anyone. */
 
 export const runtime = "nodejs";
