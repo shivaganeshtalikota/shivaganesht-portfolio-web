@@ -10,7 +10,7 @@ const CHANGED: Record<string, string> = {
   "/guides": "2026-12-28",
   "/te": "2026-12-28",
   "/work-with-me": "2026-12-28",
-  "/links": "2026-12-28",
+  "/links": "2026-12-30",
   "/now": "2026-12-28",
   "/contact": "2026-12-28",
   "/projects": "2026-12-28",

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Crumbs } from "@/components/JsonLd";
 import { Mark } from "@/components/Mark";
 import { Reveal, Stagger, StaggerItem } from "@/components/Reveal";
+import { SaveContact } from "@/components/SaveContact";
 import { SITE, SOCIALS } from "@/data/site";
 import { getSiteConfig } from "@/lib/site-config";
 import { pageMeta } from "@/lib/seo";
@@ -81,6 +82,9 @@ export default async function LinksPage() {
           </Reveal>
 
           <Stagger className="mt-10 space-y-3">
+            <StaggerItem>
+              <SaveContact />
+            </StaggerItem>
             {[...site.bioLinks, ...PRIMARY].map((l, i) => (
               <StaggerItem key={l.href + l.label}>
                 <Row {...l} strong={i === 0} />

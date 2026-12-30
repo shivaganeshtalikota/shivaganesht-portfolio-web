@@ -16,6 +16,13 @@ const BUILT_IN: TrackedLink[] = [
   ["LinkedIn", "linkedin", "post"],
 ].map(([label, source, medium]) => ({ label, path: "/hire", source, medium, campaign: "freelance", content: "" }));
 
+// The two QR codes on my laptop. The codes are pictures, so these tags must
+// stay exactly as they are or their scans stop being counted here.
+BUILT_IN.push(
+  { label: "Laptop screensaver QR code", path: "/", source: "screensaver", medium: "qr", campaign: "", content: "" },
+  { label: "Laptop lock screen QR code", path: "/links", source: "lock-screen", medium: "qr", campaign: "", content: "" },
+);
+
 const PAGES = [
   ["/hire", "Hire page"],
   ["/", "Home"],

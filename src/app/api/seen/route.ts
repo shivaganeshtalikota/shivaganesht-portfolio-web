@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { after } from "next/server";
 import { sameOrigin } from "@/lib/admin-auth";
 import { callBackend } from "@/lib/backend";
+import { BOT } from "@/lib/bots";
 
 /* The site's own visit counter. Browsers send one small message per page view
    or button tap (src/lib/track.ts); this turns it into a row in the "Visits"
@@ -15,8 +16,6 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const EVENTS = new Set(["view", "whatsapp", "call", "quote", "form", "work"]);
-const BOT =
-  /(?<!cu)bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp\/|headless|lighthouse|pagespeed|gtmetrix|monitor|curl|wget|python|axios|node-fetch|undici|okhttp|go-http/i;
 
 // Only the live site counts. Local builds and previews share its settings and
 // would otherwise write test visits into the real sheet.
