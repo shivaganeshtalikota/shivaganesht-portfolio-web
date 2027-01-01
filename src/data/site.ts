@@ -211,12 +211,12 @@ export const PROJECTS: Project[] = [
     group: "client",
     featured: true,
     body: [
-      "Phone Revive repairs smartphones in Secunderabad and Hyderabad, at the shop or at your door. The site lists clear prices for screens, batteries and more across 1,000+ phone models, and turns a visit into a booking.",
+      "Phone Revive repairs smartphones in Secunderabad and Hyderabad, at the shop or at your door. The site lists clear prices for screens, batteries and more across 900+ phone models, and turns a visit into a booking.",
       "The shop runs it from an admin panel I built for them, and their own Google Sheet is the database. New bookings arrive as instant email alerts, unfinished ones get a follow-up after 15 minutes, and there is a daily summary every night.",
     ],
     tech: ["Next.js 16", "React 19", "TypeScript", "Google Sheets + Apps Script", "Vercel"],
     highlights: [
-      "Prices for 1,000+ models, with a quote form for anything unlisted",
+      "Prices for 900+ models, with a quote form for anything unlisted",
       "Admin panel with bookings, prices and insights",
       "Booking alerts by email, plus one-tap WhatsApp status updates",
     ],
